@@ -1,0 +1,5 @@
+# NYC Photo Day
+
+A live trip plan for one day of photography in New York. Mark each stop done and every later time updates.
+
+Open `index.html`, or the GitHub Pages site, on a phone. Add it to your home screen so it works with no signal.

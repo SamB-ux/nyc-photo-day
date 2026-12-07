@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#111111">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<title>NYC Photo Day</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE a working trip tool for a phone held in a cold hand: big targets, one thing at a time
+   IDEA NYC subway signage: black sign band, line-colour bullets, every stop a station on a coloured rail
+   PICTURE the live "Now" card: where you are, when to leave, how to get to the next place, one-tap maps
+   COLOUR white / black sign band; subway line colours mark areas; sunset orange marks warnings
+   TYPE Inter Tight 700 + Inter, the closest free cut to the subway's Helvetica signs
+   LAYOUT one column up to 720px; sticky top status, fixed bottom tab bar; timeline below */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f0f10);--ink:light-dark(#111,#f1f1f1);--mut:light-dark(#5a5f66,#a9adb3);--rule:light-dark(#e2e2e2,#2b2b2e);--pan:light-dark(#f4f4f2,#1a1a1c);--sign:#111;
+--bk:light-dark(#0039a6,#4d86ec);--br:#808183;--ct:#ee352e;--lm:#00933c;--sh:#e8b800;--mt:#ff6319;--tr:#b933ad;--warn:#f2884a;--ok:#00933c;--bad:#e0261b}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:120px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,Helvetica,Arial,sans-serif;overflow-x:clip;padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
+h1,h2,h3{font-family:"Inter Tight",Helvetica,Arial,sans-serif;letter-spacing:-.02em;line-height:1.1;margin:0}
+h2{font-size:26px;margin:0 0 10px}
+h3{font-size:19px}
+p{margin:0 0 8px}
+a{color:inherit}
+.wrap{max-width:720px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left,0px))}
+.top{position:sticky;top:0;z-index:20;background:var(--sign);color:#fff;border-bottom:4px solid #fff;box-shadow:0 4px 0 var(--sign);padding-top:env(safe-area-inset-top,0px)}
+.top .wrap{display:flex;align-items:center;gap:12px;padding-block:10px}
+.top h1{font-size:19px;flex:1}
+.clock{font:700 22px/1 "Inter Tight",sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.chip{font-size:13px;font-weight:700;padding:4px 10px;border-radius:999px;white-space:nowrap;background:#333;color:#fff}
+.chip.ok{background:var(--ok)}.chip.late{background:var(--bad)}.chip.ahead{background:var(--bk)}
+section{padding:22px 0 8px}
+.status{background:var(--sign);color:#fff;border-radius:10px;padding:14px 16px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px;align-items:end}
+.status .big{font:700 30px/1.05 "Inter Tight",sans-serif;white-space:nowrap}
+.status small{color:#bdbdbd;font-size:13px;display:block}
+.status .r{text-align:right}
+.banner{margin-top:10px;border-radius:8px;padding:10px 12px;font-size:15px;background:var(--pan);border-left:5px solid var(--warn)}
+.banner.bad{border-left-color:var(--bad)}
+.card{margin-top:14px;border:2px solid var(--ink);border-radius:12px;overflow:hidden}
+.card .hd{padding:14px 16px 12px;border-left:10px solid var(--c)}
+.card .lbl{font-size:13px;font-weight:700;color:var(--mut)}
+.card h2{font-size:clamp(26px,7vw,34px);margin:2px 0 6px}
+.times{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:15px;color:var(--mut)}
+.times b{color:var(--ink);font-size:17px;white-space:nowrap}
+.cd{font-weight:700;white-space:nowrap}
+.cd.over{color:var(--bad)}
+.blk{padding:12px 16px;border-top:1px solid var(--rule)}
+.blk h4{margin:0 0 6px;font-size:13px;color:var(--mut);font-weight:700}
+.leg{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:6px;font-weight:600}
+.maps{display:grid;gap:8px;margin-top:10px}
+.mrow{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px;align-items:center;font-size:14px}
+.mrow span{color:var(--mut)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 14px;border-radius:10px;border:2px solid var(--ink);background:var(--bg);color:var(--ink);font:600 15px Inter,sans-serif;text-decoration:none;cursor:pointer;white-space:nowrap}
+.btn.pri{background:var(--ink);color:var(--bg);font-size:17px}
+.btn.go{background:var(--bk);border-color:var(--bk);color:#fff}
+.btn.sm{min-height:40px;padding:0 12px;font-size:14px}
+.btn:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--warn);outline-offset:2px}
+.acts{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;padding:14px 16px;border-top:1px solid var(--rule);background:var(--pan)}
+.acts .full{grid-column:1/-1}
+.at{display:flex;gap:8px}
+input[type=time],select{font:16px Inter,sans-serif;min-height:44px;padding:0 10px;border-radius:10px;border:2px solid var(--rule);background:var(--bg);color:var(--ink);flex:1}
+.note{font-size:15px;border-left:3px solid var(--warn);padding-left:10px}
+.note.bad{border-left-color:var(--bad);font-weight:600}
+.b{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;font:700 15px/1 Helvetica,Arial,sans-serif;color:#fff;flex:none}
+.b-ac{background:#0039a6}.b-bdfm{background:#ff6319}.b-456{background:#00933c}
+.walk{font-weight:700}
+#next{margin-top:10px;display:grid;gap:6px}
+#next>div{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:baseline;font-size:15px;padding:8px 12px;border-radius:8px;background:var(--pan)}
+#next b{font-variant-numeric:tabular-nums;white-space:nowrap}
+#next em{font-style:normal;color:var(--mut);white-space:nowrap;font-size:14px}
+.routes{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:8px 0 6px}
+.routes button{min-height:52px;border-radius:8px;border:2px solid var(--rule);background:var(--bg);color:var(--ink);font:600 13px/1.2 Inter,sans-serif;padding:4px;cursor:pointer}
+.routes button b{display:block;font-size:17px}
+.routes button[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 -4px 0 var(--warn)}
+.why{font-size:14px;color:var(--mut)}
+ol.tl{list-style:none;margin:10px 0 0;padding:0}
+ol.tl li{border-left:8px solid var(--c);margin-left:4px}
+ol.tl details{border-bottom:1px solid var(--rule)}
+ol.tl summary{list-style:none;display:grid;grid-template-columns:62px minmax(0,1fr) auto;gap:10px;align-items:baseline;padding:12px 4px 12px 12px;cursor:pointer;min-height:48px}
+ol.tl summary::-webkit-details-marker{display:none}
+ol.tl summary b{font:700 17px/1.2 "Inter Tight",sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+ol.tl summary span{font-weight:600}
+ol.tl summary em{font-style:normal;font-size:13px;color:var(--mut);white-space:nowrap;text-align:right}
+ol.tl li.done summary span,ol.tl li.skip summary span{text-decoration:line-through;color:var(--mut)}
+ol.tl li.cur summary{background:color-mix(in srgb,var(--warn) 18%,transparent)}
+ol.tl li.cur summary span::after{content:" \2190 now";color:var(--bad);font-size:13px}
+ol.tl .in{padding:4px 12px 14px 14px;font-size:15px}
+ol.tl .in .acts{margin:10px -12px 0 -14px}
+.phase{margin:18px 0 0;font:700 14px Inter,sans-serif;color:var(--mut);padding-left:4px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:9px 8px 9px 0;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-size:13px;color:var(--mut)}
+td.n{font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.tg td{font-weight:700}
+tr.no td{color:var(--mut);text-decoration:line-through}
+.tag{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:1px 8px;background:var(--ok);color:#fff;white-space:nowrap}
+.tag.t{background:var(--ink);color:var(--bg)}
+.set{display:grid;gap:12px}
+.set label{display:grid;gap:4px;font-weight:600;font-size:15px}
+.tog{display:flex!important;grid-template-columns:none;align-items:center;gap:10px;min-height:44px}
+.tog input{width:22px;height:22px}
+details.info{border-top:1px solid var(--rule);padding:4px 0}
+details.info summary{font-weight:700;min-height:48px;display:flex;align-items:center;cursor:pointer}
+details.info ul{padding-left:18px;margin:0 0 12px}
+details.info li{margin-bottom:6px}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--sign);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding-bottom:env(safe-area-inset-bottom,0px)}
+nav.tabs a{color:#fff;text-decoration:none;font:600 13px Inter,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:60px}
+nav.tabs a i{width:22px;height:4px;border-radius:2px;background:#555}
+nav.tabs a.on i{background:var(--warn)}
+.foot{color:var(--mut);font-size:13px;padding:20px 0 30px}
+@media(max-width:420px){.routes button{font-size:12px}.mrow{grid-template-columns:minmax(0,1fr) auto auto}.status .big{font-size:26px}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap"><h1>NYC photo day</h1><span class="chip" id="chip">Plan</span><span class="clock" id="clock">--:--</span></div></header>
+
+<main class="wrap">
+<section id="now">
+ <div class="status" id="status"></div>
+ <div id="banners"></div>
+ <div id="card"></div>
+ <div class="next" id="next"></div>
+</section>
+
+<section id="plan">
+ <h2>Whole day</h2>
+ <p class="why">Times update every time you mark a stop done. Tap any stop for directions, maps and to fix a time.</p>
+ <div id="decide"></div>
+ <ol class="tl" id="tl"></ol>
+</section>
+
+<section id="trains">
+ <h2>Trains home: NY Penn → Aberdeen-Matawan</h2>
+ <p class="why">NJ Transit, North Jersey Coast Line. Any train toward Long Branch or Bay Head stops at Aberdeen-Matawan, no change needed. Be in the NJ Transit concourse 10 min early: the track is posted about 10 min before departure. Tap a train to make it your target; the plan shortens stops to make it.</p>
+ <div id="trainTbl"></div>
+ <p class="why">From the published timetable, Dec 2026. Holiday weeks sometimes run special schedules, so check the NJ Transit app the day before.</p>
+</section>
+
+<section id="setup">
+ <h2>Setup</h2>
+ <div class="set">
+  <label for="sDate">Trip day<select id="sDate"></select></label>
+  <label for="sStart">Arriving at Penn Station<input type="time" id="sStart"></label>
+  <label class="tog" for="sAuto"><input type="checkbox" id="sAuto"> Shorten stops automatically to make the target train</label>
+  <label class="tog" for="sPractice"><input type="checkbox" id="sPractice"> Practice mode: use today's clock as if it were the trip day</label>
+  <button class="btn" id="reset" type="button">Reset all done times</button>
+ </div>
+ <p class="why" style="margin-top:10px">Everything is saved on this phone only. One person should run the plan for the group.</p>
+</section>
+
+<section id="info">
+ <h2>Good to know</h2>
+ <details class="info"><summary>Which day to pick</summary><ul>
+  <li>Weather first: the Oculus wants sun and the sunset wants a clear western sky. If the weather is the same on all four days, pick <b>Mon Dec 28</b>: weekday subway service and the lightest crowds of the four.</li>
+  <li>Sat 26: biggest crowds everywhere. Sun 27: busy, and stores close earlier. Wed 30: New Year's Eve setup around Times Square slows that leg.</li>
+  <li>Around 40°F by day, around 30°F after dark; bridges and the waterfront feel about 10°F colder. In rain or snow, both bridge crossings and Pebble Beach get slippery. Move the day rather than forcing it.</li></ul></details>
+ <details class="info"><summary>Book and check before you go</summary><ul>
+  <li><b>Top of the Rock:</b> timed ticket for the <b>8:45 PM</b> slot. Buy it now; holiday evenings sell out.</li>
+  <li><b>NJ Transit:</b> buy round-trip tickets in the app. Check the return times for your date.</li>
+  <li><b>On the day:</b> MTA app for planned subway work, plus closing times for GU and H Mart, Radio City show times, and St. Patrick's Mass times. St. Patrick's doors close at 8:45 PM.</li></ul></details>
+ <details class="info"><summary>Delays already built into the times</summary><ul>
+  <li>Penn platform to the A train: about 10–15 min. Subway waits: 5–10 min on weekends and evenings. High St station is deep, so allow 3 min to the street.</li>
+  <li>Waiting for a clear frame at Washington St, Doyers St and the red steps: 5–10 min. There are no exits partway across the Manhattan Bridge.</li>
+  <li>Top of the Rock: 15 min from your slot to the deck, plus a 15 min queue down. Crowds around the Rockefeller tree: NYPD one-way lanes, and crossing 5th Ave can take 10 min.</li></ul></details>
+ <details class="info"><summary>Gear, food, restrooms, safety</summary><ul>
+  <li>Spare batteries in an inside pocket, because the cold drains them. To stop lens fog going indoors, bag the camera about 10 min before you go in.</li>
+  <li>Top of the Rock doesn't allow tripods. A mini tripod helps for the FDR light trails.</li>
+  <li>You eat once at about 3 PM. Snack in Chinatown at night, and buy train food at H Mart.</li>
+  <li>Restrooms: Empire Stores in DUMBO, Brookfield Place and the Oculus, the Rockefeller Center concourse, and Penn Station.</li>
+  <li>Your avoid map: no stop or connection crosses a marked area. Stay on the bridge walkway all the way to Canal St, because Two Bridges is right below it. In Times Square, watch for pickpockets, costumed characters who want tips, and "free" CDs.</li></ul></details>
+ <p class="foot">Built from your map pins. Walking times assume about 2.7 mph for a group, plus photo time. Sunset times are for New York.</p>
+</section>
+</main>
+
+<nav class="tabs" aria-label="Sections">
+ <a href="#now" class="on"><i></i>Now</a><a href="#plan"><i></i>Day</a><a href="#trains"><i></i>Trains</a><a href="#setup"><i></i>Setup</a><a href="#info"><i></i>Info</a>
+</nav>
+
+<script>
+{
+const H=(h,m)=>h*60+m;
+const DAYS={26:{lab:'Sat Dec 26',wk:false,sun:H(16,35)},27:{lab:'Sun Dec 27',wk:false,sun:H(16,36)},28:{lab:'Mon Dec 28',wk:true,sun:H(16,36)},30:{lab:'Wed Dec 30',wk:true,sun:H(16,38)}};
+const TR={wk:[['3285',H(20,41),H(21,49)],['3289',H(21,23),H(22,31)],['3293',H(22,23),H(23,33)],['3297',H(23,18),H(24,24)],['3201',H(24,5),H(25,13)],['3205',H(25,0),H(26,7)]],
+ we:[['7273',H(20,7),H(21,13)],['7277',H(21,7),H(22,13)],['7281',H(22,7),H(23,15)],['7285',H(23,7),H(24,13)],['7201',H(24,5),H(25,13)],['7205',H(25,0),H(26,7)]]};
+const DEFT={wk:'3297',we:'7285'},BUF=10;
+const AREA={bk:'Brooklyn waterfront',br:'Manhattan Bridge',ct:'Chinatown',lm:'Lower Manhattan',sh:'SoHo',mt:'Midtown',tr:'Top of the Rock'};
+
+const R1=[
+{id:'penn0',ph:'Round 1: Brooklyn in daylight',n:'Penn Station → A train',c:'mt',ll:'40.7523,-73.9932',go:0,dwell:15,min:10,
+ how:'Off NJ Transit, go up to the concourse and follow the signs for the <b>8 Av subway (A C E)</b> on the west side of the station. Each person taps their own contactless card or phone at the turnstile.',
+ what:'Board the A train by about 10:15.',m:'walking',mlab:'A C E subway entrance'},
+{id:'pier1a',n:'Old Pier 1',c:'bk',ll:'40.70084,-73.99686',go:35,dwell:30,min:15,l:['A','C'],via:['High St–Brooklyn Bridge station','40.6993,-73.9906'],
+ how:'Take the Downtown &amp; Brooklyn platform. Board the <b>A</b> (express, ~15 min), or a C if the A is 5+ min away, to <b>High St–Brooklyn Bridge</b>, the first stop in Brooklyn. Not the E. The station is deep, so allow 3 min to the street. Exit toward Cadman Plaza West and walk downhill; it becomes Old Fulton St. At Furman St, by the water, turn left into Brooklyn Bridge Park, Pier 1.',
+ what:'Old pilings with Lower Manhattan and the Brooklyn Bridge. The Granite Prospect steps just south give a raised angle. Morning side-light is the best daylight you\'ll get on this skyline.'},
+{id:'pebble1',n:'Pebble Beach',c:'bk',ll:'40.70438,-73.99046',go:13,dwell:22,min:10,
+ how:'North along the water: Fulton Ferry Landing (a 2-min shot from under the Brooklyn Bridge), then Water St past Empire Stores (food hall and restrooms) into Main Street Park.',
+ what:'The rocky shore between both bridges, with the skyline across the water.',x:'Rocks are slick when wet or icy.'},
+{id:'wash1',n:'Washington St viewpoint',c:'bk',ll:'40.70369,-73.98956',go:3,dwell:17,min:8,
+ how:'Walk up from the water to Washington St at Water St.',
+ what:'The Manhattan Bridge framed by warehouses, with the Empire State Building inside the arch.',x:'People take turns standing in the street and cars still drive it. Expect 5–10 min for a clear frame.'},
+{id:'fdr1',n:'Manhattan Bridge → FDR overview',c:'br',ll:'40.70963,-73.99209',go:37,dwell:15,min:6,via:['Bridge path entrance, Jay St & Sands St','40.6999,-73.9866'],
+ how:'South on Washington St to Front St, east to Jay St, then south on Jay under the bridge to <b>Sands St</b>, where the pedestrian path (south side) starts. Stay west of Bridge St (your avoid map). Then about 25 min on the bridge: the Brooklyn Bridge and the skyline are on your left, so shoot through the gaps in the fence. There are no exits partway.',
+ what:'Where the walkway crosses the Manhattan shoreline: look down on the curve of the FDR Drive, with the Brooklyn Bridge and the Financial District behind it.',x:'Trains shake the deck every few minutes. Shoot between them.'},
+{id:'mott1',ph:'Chinatown',n:'Chinatown: Mott St',c:'ct',ll:'40.71661,-73.99793',go:17,dwell:25,min:12,
+ how:'Stay on the walkway to the end at <b>Canal St &amp; Bowery</b>; the arch and colonnade are a good frame. Don\'t head east. Walk west on Canal for 3 blocks to Mott St and turn left.',
+ what:'Looking south down Mott between Canal and Bayard: stacked signs and fire escapes.',x:'Narrow, packed sidewalks; Canal St is slow.'},
+{id:'pell1',n:'Pell St',c:'ct',ll:'40.71484,-73.99808',go:4,dwell:10,min:5,how:'South on Mott for 2 blocks, then left onto Pell St.',what:'Signs, barber poles and neon.'},
+{id:'doy1',n:'Doyers St',c:'ct',ll:'40.71435,-73.99794',go:2,dwell:12,min:6,how:'Doyers branches off Pell St.',
+ what:'The bend. Shoot into the curve from either end. Nom Wah Tea Parlor is here.',x:'Mark this done when you leave: the time picks your afternoon option.'}
+];
+
+const OC=(go,how)=>({id:'ocu',n:'The Oculus',c:'lm',ll:'40.71151,-74.01137',go,dwell:20,min:10,how,
+ what:'Top-down shot: from the upper-level railing, shoot straight down onto the white floor and the ribs. Sun through the skylight spine makes the floor glow.',x:'Shoppers cross the floor constantly. Wait for gaps, or keep a few people in for scale.'});
+const EAT={id:'eatbf',n:'Eat: Brookfield Place',c:'lm',ll:'40.7130,-74.0152',go:6,dwell:35,min:25,
+ how:'Inside the Oculus, follow the signs for <b>Brookfield Place / West Concourse</b>, a tunnel under West St, indoors all the way.',
+ what:'The <b>Hudson Eats</b> food hall (2nd floor): fast counters, warmth, restrooms.'};
+const TRI=(dwell)=>({id:'tri',n:'Tribeca',c:'lm',ll:'40.71627,-74.00863',go:16,dwell,min:7,
+ how:'Back to Mott, south to Worth St, then west on Worth past Columbus Park and Foley Square to West Broadway. Go one block north to Duane St.',what:'Cast-iron and brick warehouse streets around Duane Park (your pin).'});
+const ROUTES={
+A:{when:'by 1:45',name:'All three',steps:[TRI(13),
+ {id:'sky',n:'Staple Street Skybridge',c:'lm',ll:'40.71825,-74.00945',go:4,dwell:9,min:5,how:'West on Duane, past Hudson St, to Staple St, then north up the cobbles.',what:'Frame the little bridge down the length of the alley.'},
+ OC(14,'Back east to West Broadway, then south all the way to Vesey St. The Oculus is across Vesey.'),EAT]},
+B:{when:'1:45–2:00',name:'No Skybridge',steps:[TRI(12),OC(12,'South on West Broadway all the way to Vesey St. The Oculus is across Vesey.'),EAT]},
+C:{when:'2:00–2:20',name:'Oculus only',steps:[OC(21,'Out to Chatham Square on the Bowery, then southwest on Park Row past City Hall Park. Cross Broadway, then west on Fulton St to Church St. The Oculus is across Church.'),EAT]},
+D:{when:'after 2:20',name:'Skip all three',steps:[{id:'eatct',n:'Eat in Chinatown',c:'ct',ll:'40.7155,-73.9985',go:3,dwell:50,min:30,how:'Bayard St is one block north of Pell.',
+ what:'Fast picks: <b>Xi\'an Famous Foods</b> (Bayard St), <b>Mei Lai Wah</b> (Bayard St, pork buns), <b>Wo Hop</b> (Mott St, cash). Go to Nom Wah on Doyers only if the wait is under 20 min.'}]}
+};
+
+const R2=[
+{id:'pier1b',ph:'Round 2: sunset, blue hour, night',n:'Old Pier 1: sunset',c:'bk',ll:'40.70084,-73.99686',go:r=>r==='D'?38:30,dwell:25,min:10,l:['A','C'],
+ via:r=>r==='D'?['Chambers St station (A C)','40.7143,-74.0086']:['Fulton St station (A C)','40.7102,-74.0076'],
+ how:r=>r==='D'?'West on Worth St to Church St, then south to <b>Chambers St</b> station. Take a Brooklyn-bound A or C <b>two stops to High St</b>, then walk down Old Fulton St to Pier 1.':'Back through the Oculus, follow the signs for <b>Fulton Center, A C</b> (the Dey St passage, indoors). Take a Brooklyn-bound A or C <b>one stop to High St</b>, then walk down Old Fulton St to Pier 1.',
+ what:()=>`Sunset is at ${fm(DAYS[S.date].sun)}. The sun sets to the left of the skyline: afterglow and the towers lighting up. Stay until about 6 min after sunset.`,leaveAt:()=>DAYS[S.date].sun+6},
+{id:'pebble2',n:'Pebble Beach: blue hour',c:'bk',ll:'40.70438,-73.99046',go:12,dwell:13,min:8,how:'The same walk north as this morning.',
+ what:'Blue hour: lit bridges against a deep-blue sky. The best 20 minutes of the day here.',x:'Dark on the rocks. Use a phone light and watch for ice.'},
+{id:'wash2',n:'Washington St at night',c:'bk',ll:'40.70369,-73.98956',go:3,dwell:10,min:6,how:'Walk up to Washington St at Water St.',what:'The same frame with the bridge lit up.'},
+{id:'fdr2',n:'Bridge at night → FDR light trails',c:'br',ll:'40.70963,-73.99209',go:32,dwell:12,min:6,via:['Bridge path entrance, Jay St & Sands St','40.6999,-73.9866'],
+ how:'The same route to Jay &amp; Sands and onto the bridge. Cyclists keep it busy until about 6. Stay together and pack your gear between shots if it\'s empty.',
+ what:'Evening traffic makes continuous light trails. Use 2–10 s exposures with the camera braced on the fence or a mini tripod, between trains.'},
+{id:'ctn',ph:'Chinatown at night',n:'Chinatown at night',c:'ct',ll:'40.71435,-73.99794',go:12,dwell:35,min:20,
+ how:'Off at Canal &amp; Bowery, then walk 4 min south on the Bowery to Doyers St.',
+ what:'Neon: Doyers first, then Pell, then north on Mott to Canal St. Grab food here: buns at Mei Lai Wah (Bayard St) or a quick bowl.'},
+{id:'gu',ph:'SoHo and Midtown',n:'GU',c:'sh',ll:'40.72445,-73.99750',go:17,dwell:25,min:15,l:['6'],via:['Canal St station (6), at Lafayette St','40.7188,-74.0002'],
+ how:'West on Canal for 3 blocks to Lafayette St and <b>Canal St</b> station. Take the uptown 6 <b>one stop to Spring St</b>. Walk one block north to Prince St, then west to Broadway. GU is on Broadway just north of Prince.',
+ what:'Shopping. Checkout lines run 10+ min in holiday week, so know what you want.',x:'Confirm GU\'s closing time; Sunday hours are shorter.'},
+{id:'tsq',n:'Times Square',c:'mt',ll:'40.75791,-73.98561',go:20,dwell:10,min:5,l:['D','F'],via:['Broadway–Lafayette St station','40.7253,-73.9963'],
+ how:'Walk 3 min to <b>Broadway–Lafayette St</b> on Houston St. Take an uptown D or F (B and M also run on weekdays) to <b>42 St–Bryant Park</b>. Walk west on 42nd for one block to Broadway, then north through the square.',
+ what:'The red TKTS steps at 47th for the view down the square.',x:'Pickpockets and scams: keep bags zipped and in front. Costumed characters want tips.'},
+{id:'radio',n:'Radio City Music Hall',c:'mt',ll:'40.75990,-73.98059',go:8,dwell:5,min:3,how:'East on 47th St to 6th Ave, then north to 50th.',
+ what:'The marquee from across 6th Ave.',x:'When a Christmas Spectacular show lets out, 6th Ave jams for 10–15 min.'},
+{id:'stpat',n:'St. Patrick\'s Cathedral',c:'mt',ll:'40.75861,-73.97653',go:10,dwell:15,min:8,
+ how:'East on <b>51st St</b>; 49th and 50th are full of the tree crowd. Cross 5th Ave.',
+ what:'Go inside if you get there before about 8:30, since the doors close at 8:45. Then the floodlit façade from across 5th Ave, with the Saks light show.'},
+{id:'tor',n:'Top of the Rock',c:'tr',ll:'40.75904,-73.97935',go:7,dwell:75,min:55,slot:H(20,45),deck:15,
+ how:'Back along 51st, then south on Rockefeller Plaza to the entrance at <b>30 Rockefeller Plaza, on 50th St</b>. A 2-min tree photo on the way is fine.',
+ what:'8:45 PM slot. About 15 min through security and the elevator, about 45 min on the deck (floors 67–70), then about 15 min queuing for the elevator down.',x:'No tripods. The 70th-floor roof is open-air and windy.'},
+{id:'hmart',ph:'Home',n:'H Mart (32nd St)',c:'mt',ll:'40.7473,-73.9868',go:18,dwell:25,min:12,l:['D','F'],via:['47–50 Sts–Rockefeller Ctr station','40.7587,-73.9813'],
+ how:'Walk to <b>47–50 Sts–Rockefeller Ctr</b> station on 6th Ave. Take a downtown D or F (B and M on weekdays) two stops to <b>34 St–Herald Sq</b>, the Penn Station area stop, one block east of Penn. Walk 3 min to 32nd St; H Mart is on 32nd between Broadway and 5th Ave.',
+ what:'Korean groceries and snacks for the train.',x:'Confirm H Mart\'s closing time for your date.'},
+{id:'penn',n:'Penn Station: NJ Transit',c:'mt',ll:'40.7506,-73.9935',go:9,end:1,
+ how:'West on 32nd St to 7th Ave, into Penn Station, then follow the signs to NJ Transit. Watch the departures board: the track is posted about 10 min before departure.',what:''}
+];
+const ALL=[...R1,...Object.values(ROUTES).flatMap(x=>x.steps),...R2];
+const CUT=['gu','tsq','radio','stpat','wash2','pebble2','hmart','fdr2','ctn','tor'];
+
+const pad=n=>String(n).padStart(2,'0');
+function fm(m){m=Math.round(m);let h=Math.floor(m/60)%24;const ap=h>=12?'PM':'AM';h=h%12||12;return h+':'+pad(m%60)+' '+ap}
+const fs=m=>fm(m).replace(/ (AM|PM)/,'');
+const toIn=m=>pad(Math.floor(m/60)%24)+':'+pad(Math.round(m)%60);
+const fromIn=v=>{const[h,m]=v.split(':').map(Number);return h*60+m};
+const nowMin=()=>{const d=new Date();return d.getHours()*60+d.getMinutes()};
+const val=(v,r)=>typeof v==='function'?v(r):v;
+
+const td=new Date();
+const defDate=()=>(td.getFullYear()===2026&&td.getMonth()===11&&DAYS[td.getDate()])?String(td.getDate()):'28';
+const DEF=()=>({date:defDate(),start:600,auto:true,practice:false,route:'auto',target:null,done:{},skip:{}});
+let S;
+try{S=Object.assign(DEF(),JSON.parse(localStorage.getItem('nycday')||'{}'))}catch(e){S=DEF()}
+const save=()=>{try{localStorage.setItem('nycday',JSON.stringify(S))}catch(e){}};
+const isLive=()=>{const d=new Date();return S.practice||(d.getFullYear()===2026&&d.getMonth()===11&&String(d.getDate())===S.date)};
+const trains=()=>TR[DAYS[S.date].wk?'wk':'we'];
+const target=()=>trains().find(t=>t[0]===S.target)||trains().find(t=>t[0]===DEFT[DAYS[S.date].wk?'wk':'we']);
+const pick=t=>t<=H(13,45)?'A':t<=H(14,0)?'B':t<=H(14,20)?'C':'D';
+
+function run(cuts,live,useDone,force){
+ const now=nowMin(),done=useDone?S.done:{},skip=useDone?S.skip:{};
+ let rows=[],t=S.start,route=force||(S.route==='auto'?null:S.route),cur=false;
+ const go=list=>{for(const s of list){
+  const r={s,notes:[],cut:false};
+  if(skip[s.id]){r.arr=t;r.leave=t;r.state='skip';rows.push(r);continue}
+  r.arr=rows.length?t+val(s.go,route):S.start;
+  if(s.end){r.leave=r.arr;r.state=cur?'next':'cur';cur=true}
+  else if(done[s.id]!=null){r.leave=done[s.id];r.state='done'}
+  else{
+   let d=s.dwell;if(cuts.has(s.id)){d=cuts.get(s.id);r.cut=d<s.dwell}
+   if(s.id==='stpat'&&r.arr>H(20,30)){d=Math.min(d,s.min);r.notes.push('Outside only: you get there after 8:30 and the doors close at 8:45.')}
+   const st=s.slot?Math.max(r.arr,s.slot):r.arr;
+   if(s.slot&&r.arr>s.slot+5)r.notes.push(`You'll be ${Math.round(r.arr-s.slot)} min late for your ${fm(s.slot)} slot. Late entry isn't guaranteed: cut something earlier.`);
+   if(s.slot&&r.arr<s.slot-5)r.notes.push(`You're early. Your slot isn't until ${fm(s.slot)}.`);
+   r.d=d;r.leave=st+d;
+   if(s.leaveAt)r.leave=Math.max(r.leave,s.leaveAt());
+   if(!cur){cur=true;r.state='cur';if(live&&now>r.leave)r.leave=now}else r.state='next';
+  }
+  rows.push(r);t=r.leave;
+ }};
+ go(R1);
+ if(!route)route=pick(rows[rows.length-1].leave);
+ go(ROUTES[route].steps);go(R2);
+ return{rows,route,penn:rows[rows.length-1].arr};
+}
+function plan(){
+ const live=isLive(),tg=target();
+ const cuts=new Map();let r=run(cuts,live,true);
+ // how badly the plan misses: minutes past the train buffer + minutes late for the Top of the Rock slot
+ const bad=x=>{const t=x.rows.find(y=>y.s.id==='tor');const late=t&&t.state!=='done'&&t.state!=='skip'?Math.max(0,t.arr-(t.s.slot+5)):0;return Math.max(0,x.penn-(tg[1]-BUF))+late};
+ if(S.auto&&bad(r)>0){
+  for(const id of CUT){
+   if(bad(r)<=0)break;
+   if(S.done[id]!=null||S.skip[id])continue;
+   const s=ALL.find(x=>x.id===id);cuts.set(id,s.min);const r2=run(cuts,live,true);
+   if(bad(r2)<bad(r)-.5)r=r2;else cuts.delete(id);
+  }
+  // give time back: lengthen each cut stop again, a minute at a time, while the plan still works as well
+  for(const id of [...cuts.keys()].reverse()){
+   const s=ALL.find(x=>x.id===id);
+   while(cuts.get(id)<s.dwell){
+    cuts.set(id,cuts.get(id)+1);const r3=run(cuts,live,true);
+    if(bad(r3)<=bad(r)+.01)r=r3;else{cuts.set(id,cuts.get(id)-1);break}
+   }
+   if(cuts.get(id)>=s.dwell)cuts.delete(id);
+  }
+  r=run(cuts,live,true);
+ }
+ r.base=run(new Map(),false,false,r.route);
+ r.tg=tg;r.fits=r.penn<=tg[1]-BUF;r.catch=trains().find(t=>t[1]-BUF>=r.penn);r.live=live;
+ return r;
+}
+
+const BL={A:'ac',C:'ac',B:'bdfm',D:'bdfm',F:'bdfm',M:'bdfm',6:'456'};
+const bul=x=>`<span class="b b-${BL[x]}" aria-label="${x} train">${x}</span>`;
+const gm=(ll,m)=>`https://www.google.com/maps/dir/?api=1&destination=${ll}&travelmode=${m}`;
+const am=(ll,m)=>`https://maps.apple.com/?daddr=${ll}&dirflg=${m==='transit'?'r':'w'}`;
+const mrow=(lab,ll,m)=>`<div class="mrow"><span>${lab}</span><a class="btn sm go" href="${gm(ll,m)}" target="_blank" rel="noopener">Google</a><a class="btn sm" href="${am(ll,m)}" target="_blank" rel="noopener">Apple</a></div>`;
+
+function legHTML(row,route){
+ const s=row.s,via=val(s.via,route),sub=!!s.l,g=val(s.go,route);
+ const lead=sub?s.l.map(bul).join('')+' Subway':'<span class="walk">Walk</span>';
+ let h=`<div class="leg">${lead} · ${g?'~'+g+' min':'start'}</div><p>${val(s.how,route)}</p><div class="maps">`;
+ if(via)h+=mrow('Walk to '+via[0],via[1],'walking');
+ h+=mrow((sub?'Transit to ':'Walk to ')+(s.mlab||s.n),s.ll,sub?'transit':'walking')+'</div>';
+ return h;
+}
+function actsHTML(row){
+ const s=row.s;if(s.end)return'';
+ if(row.state==='done'||row.state==='skip')return`<div class="acts"><button class="btn full" data-undo="${s.id}" type="button">${row.state==='done'?'Undo: finished '+fm(row.leave):'Undo skip'}</button></div>`;
+ return`<div class="acts"><button class="btn pri full" data-done="${s.id}" type="button">Done now</button><div class="at full"><input type="time" id="t-${s.id}" aria-label="Finished at" value="${toIn(Math.min(nowMin(),row.leave))}"><button class="btn" data-at="${s.id}" type="button">Done at</button></div><button class="btn sm full" data-skip="${s.id}" type="button">Skip this stop</button></div>`;
+}
+function detailHTML(row,r){
+ const s=row.s,dl=s.deck?row.leave-s.deck:null;
+ let h='';
+ if(row.cut)h+=`<p class="note">Shortened to ${row.d} min (from ${s.dwell}) to make the ${fm(r.tg[1])} train.</p>`;
+ row.notes.forEach(n=>h+=`<p class="note bad">${n}</p>`);
+ const what=val(s.what);
+ return h+(what?`<p><b>${s.end?'':'Shoot: '}</b>${what}</p>`:'')+(s.x?`<p class="note">${s.x}</p>`:'')+(dl?`<p><b>Leave the deck by ${fm(dl)}</b> for the elevator queue.</p>`:'');
+}
+
+function render(){
+ const r=plan(),rows=r.rows,cur=rows.find(x=>x.state==='cur'),now=nowMin();
+ document.getElementById('clock').textContent=fs(now);
+ const baseOf=id=>r.base.rows.find(x=>x.s.id===id);
+ const chip=document.getElementById('chip');
+ let diff=0;
+ if(cur&&!cur.s.end&&baseOf(cur.s.id))diff=Math.round(cur.leave-baseOf(cur.s.id).leave);
+ const lastDone=[...rows].reverse().find(x=>x.state==='done');
+ if(!lastDone&&!(r.live&&now>S.start)){chip.textContent='Plan';chip.className='chip'}
+ else if(diff>4){chip.textContent=diff+' min behind';chip.className='chip late'}
+ else if(diff<-4){chip.textContent=-diff+' min ahead';chip.className='chip ahead'}
+ else{chip.textContent='On time';chip.className='chip ok'}
+
+ const c=r.catch;
+ document.getElementById('status').innerHTML=`<div><small>At Penn Station</small><div class="big">${fm(r.penn)}</div></div><div class="r"><small>Train to Aberdeen-Matawan</small><div class="big">${c?fm(c[1]):'none'}</div></div><small>${c?`#${c[0]}, arrives ${fm(c[2])}`:'No train left tonight'}</small><small class="r">${c?Math.round(c[1]-r.penn)+' min spare at Penn':''}</small>`;
+ let b='';
+ if(!r.fits)b+=`<div class="banner bad">Even with every cut you'd miss the <b>${fm(r.tg[1])}</b>. Next: <b>${c?fm(c[1]):'none'}</b>. Change the target train, or skip a stop.</div>`;
+ const torR=rows.find(x=>x.s.id==='tor');
+ if(torR&&torR.state!=='done'&&torR.state!=='skip'&&torR.arr>torR.s.slot+5)b+=`<div class="banner bad">You'll reach Top of the Rock at ${fm(torR.arr)}, ${Math.round(torR.arr-torR.s.slot)} min after your ${fm(torR.s.slot)} slot. Skip a Midtown stop to get there on time.</div>`;
+ const cutRows=rows.filter(x=>x.cut);
+ if(cutRows.length)b+=`<div class="banner">To make the ${fm(r.tg[1])}, shortened: ${cutRows.map(x=>`${x.s.n} ${x.s.dwell}→${x.d} min`).join(', ')}.</div>`;
+ if(!r.live)b+=`<div class="banner">Showing the plan for ${DAYS[S.date].lab}. The live clock starts on the day, or turn on practice mode in Setup.</div>`;
+ document.getElementById('banners').innerHTML=b;
+
+ if(cur){
+  const s=cur.s,left=Math.round(cur.leave-now),dl=s.deck?cur.leave-s.deck:cur.leave;
+  const cd=r.live&&!s.end?(now<cur.arr?`<span class="cd">arrive in ${Math.round(cur.arr-now)} min</span>`:left>=0?`<span class="cd">leave in ${Math.round(dl-now)} min</span>`:`<span class="cd over">${-left} min over</span>`):'';
+  const timeLine=s.end?`<b>Arrive ${fm(cur.arr)}</b>${c?` · train ${fm(c[1])} (#${c[0]})`:''}`:`<span>Arrive <b>${fm(cur.arr)}</b></span><span>${s.slot?'Slot <b>'+fm(s.slot)+'</b> · ':''}Leave by <b>${fm(s.deck?dl:cur.leave)}</b></span>`+cd;
+  document.getElementById('card').innerHTML=`<div class="card" style="--c:var(--${s.c})"><div class="hd"><div class="lbl">${s.end?'Last stop':'Now / heading to'} · ${AREA[s.c]}</div><h2>${s.n}</h2><div class="times">${timeLine}</div></div><div class="blk"><h4>Getting there</h4>${legHTML(cur,r.route)}</div><div class="blk">${detailHTML(cur,r)}</div>${actsHTML(cur)}</div>`;
+  const i=rows.indexOf(cur),nx=rows.slice(i+1).filter(x=>x.state!=='skip').slice(0,3);
+  document.getElementById('next').innerHTML=nx.map(x=>`<div><b>${fs(x.arr)}</b><span>${x.s.n}</span><em>${x.s.end?'':'leave '+fs(x.leave)}</em></div>`).join('');
+ }
+
+ const dt=rows.find(x=>x.s.id==='doy1');
+ document.getElementById('decide').innerHTML=`<h3>Afternoon option</h3><div class="routes">${['auto','A','B','C','D'].map(k=>`<button type="button" data-route="${k}" aria-pressed="${S.route===k}"><b>${k==='auto'?'Auto':k}</b>${k==='auto'?'by clock':ROUTES[k].when}</button>`).join('')}</div><p class="why">${S.route==='auto'?`Auto picks <b>${r.route}: ${ROUTES[r.route].name}</b> because you ${S.done.doy1!=null?'finished':'should finish'} Doyers St at ${fm(dt.leave)}.`:`Fixed to <b>${r.route}: ${ROUTES[r.route].name}</b>.`} Skip order: Skybridge, then Tribeca, then the Oculus.</p>`;
+
+ const open=new Set([...document.querySelectorAll('ol.tl details[open]')].map(d=>d.dataset.id));
+ document.getElementById('tl').innerHTML=rows.map(x=>{
+  const s=x.s,ph=s.ph?`<li class="phase" style="border:0">${s.ph}</li>`:'';
+  const right=x.state==='done'?'done '+fs(x.leave):x.state==='skip'?'skipped':s.end?'':'leave '+fs(s.deck?x.leave-s.deck:x.leave);
+  return ph+`<li class="${x.state}" style="--c:var(--${s.c})"><details data-id="${s.id}"${open.has(s.id)?' open':''}><summary><b>${fs(x.arr)}</b><span>${s.n}${x.cut?' ✂':''}</span><em>${right}</em></summary><div class="in">${legHTML(x,r.route)}${detailHTML(x,r)}${actsHTML(x)}</div></details></li>`;
+ }).join('');
+
+ const tl=trains();
+ document.getElementById('trainTbl').innerHTML=`<table><thead><tr><th>Leaves Penn</th><th>Arrives Aberdeen</th><th>Train</th><th></th></tr></thead><tbody>${tl.map(t=>{const ok=t[1]-BUF>=r.penn,tg=t[0]===r.tg[0];return`<tr class="${tg?'tg':''} ${ok?'':'no'}" data-train="${t[0]}" style="cursor:pointer"><td class="n">${fm(t[1])}</td><td class="n">${fm(t[2])}</td><td class="n">#${t[0]}</td><td>${tg?'<span class="tag t">Target</span> ':''}${c&&t[0]===c[0]?'<span class="tag">You make this</span>':''}${t===tl[tl.length-1]?' Last train':''}</td></tr>`}).join('')}</tbody></table>`;
+}
+
+const sel=document.getElementById('sDate');
+sel.innerHTML=Object.entries(DAYS).map(([k,d])=>`<option value="${k}">${d.lab}${d.wk?' (weekday trains)':' (weekend trains)'}</option>`).join('');
+const syncSet=()=>{sel.value=S.date;document.getElementById('sStart').value=toIn(S.start);document.getElementById('sAuto').checked=S.auto;document.getElementById('sPractice').checked=S.practice};
+syncSet();
+sel.addEventListener('change',()=>{S.date=sel.value;S.target=null;save();render()});
+document.getElementById('sStart').addEventListener('change',e=>{if(e.target.value){S.start=fromIn(e.target.value);save();render()}});
+document.getElementById('sAuto').addEventListener('change',e=>{S.auto=e.target.checked;save();render()});
+document.getElementById('sPractice').addEventListener('change',e=>{S.practice=e.target.checked;save();render()});
+const rs=document.getElementById('reset');let armed=0;
+rs.addEventListener('click',()=>{if(!armed){armed=1;rs.textContent='Tap again to erase all done times';setTimeout(()=>{armed=0;rs.textContent='Reset all done times'},4000);return}
+ S.done={};S.skip={};S.route='auto';armed=0;rs.textContent='Reset all done times';save();render()});
+
+document.addEventListener('click',e=>{
+ const t=e.target.closest('[data-done],[data-at],[data-skip],[data-undo],[data-route],[data-train]');if(!t)return;
+ const d=t.dataset;
+ if(d.done!=null){S.done[d.done]=nowMin();delete S.skip[d.done]}
+ else if(d.at!=null){const v=document.getElementById('t-'+d.at).value;if(!v)return;S.done[d.at]=fromIn(v);delete S.skip[d.at]}
+ else if(d.skip!=null){S.skip[d.skip]=true;delete S.done[d.skip]}
+ else if(d.undo!=null){delete S.done[d.undo];delete S.skip[d.undo]}
+ else if(d.route!=null)S.route=d.route;
+ else if(d.train!=null)S.target=d.train;
+ save();render();
+ if(d.done!=null||d.at!=null||d.skip!=null)window.scrollTo({top:0,behavior:'smooth'});
+});
+
+const tabs=[...document.querySelectorAll('nav.tabs a')];
+const secObs=new IntersectionObserver(es=>{es.forEach(en=>{if(en.isIntersecting)tabs.forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+en.target.id))})},{rootMargin:'-45% 0px -50% 0px'});
+document.querySelectorAll('main section').forEach(s=>secObs.observe(s));
+
+render();
+const timer=setInterval(()=>{const a=document.activeElement;if(a&&(a.tagName==='INPUT'||a.tagName==='SELECT'))return;render()},30000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)render()});
+if('serviceWorker' in navigator&&location.protocol==='https:'){try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}}
+}
+</script>
+</body>
+</html>
