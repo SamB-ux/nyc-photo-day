@@ -258,20 +258,19 @@ const R1=[
 
 const OC=(go,st)=>({id:'ocu',n:'The Oculus',c:'lm',ll:'40.71151,-74.01137',go,dwell:25,min:10,st,
  what:'Top-down shot: stand at the upper railing and shoot straight down onto the white floor and the ribs.',x:'Clouds build through the afternoon, so go for shape and symmetry if the sun is gone.'});
-const EAT={id:'eatbf',n:'Eat: Brookfield Place',c:'lm',ll:'40.71278,-74.01588',go:6,dwell:35,min:25,lb:'Do',leaveAt:()=>H(15,40),
- st:['Go down inside the Oculus.','Follow the signs for Brookfield Place. It\'s an indoor tunnel.','Go up to the 2nd floor for Hudson Eats.'],
- what:'Eat at the <b>Hudson Eats</b> food hall. Restrooms and warmth too.'};
+// lunch has no set place: only the time to leave matters
+const LUNCH=o=>({n:'Lunch',lunch:1,btn:'Done eating',lb:'Do',min:25,what:'Eat wherever you like.',...o});
 const ROUTES={
-C:{when:'by 2:20',name:'See the Oculus',steps:[OC(21,['Follow Doyers St out to Bowery and turn right to Chatham Square.','Take Park Row and stay on it, past City Hall Park.','At the end, cross Broadway to the old church, St. Paul\'s Chapel.','Walk past the chapel to Church St.','The Oculus is the white building with ribs, across Church St.']),EAT]},
-D:{when:'after 2:20',name:'Skip the Oculus, eat in Chinatown',steps:[{id:'eatct',n:'Eat in Chinatown',c:'ct',ll:'40.71513,-73.99732',go:3,dwell:50,min:30,lb:'Do',st:['Follow Doyers St out to Bowery and turn left.','Turn left on Bayard St.','Pick somewhere with a short line.'],
- what:'Fast picks: <b>Xi\'an Famous Foods</b> (45 Bayard St) or <b>Wo Hop</b> (Mott St; bring cash).'}]}
+C:{when:'by 2:20',name:'See the Oculus',steps:[OC(21,['Follow Doyers St out to Bowery and turn right to Chatham Square.','Take Park Row and stay on it, past City Hall Park.','At the end, cross Broadway to the old church, St. Paul\'s Chapel.','Walk past the chapel to Church St.','The Oculus is the white building with ribs, across Church St.']),
+ LUNCH({id:'eatbf',c:'lm',ll:'40.7102,-74.0076',go:6,dwell:35,leaveAt:()=>H(15,40),st:['Eat anywhere you like around the Oculus.','Stay close to Fulton St station. Your next train leaves from there.']})]},
+D:{when:'after 2:20',name:'Skip the Oculus',steps:[LUNCH({id:'eatct',c:'ct',ll:'40.71513,-73.99732',go:3,dwell:50,min:30,leaveAt:()=>H(15,30),st:['Eat anywhere you like in Chinatown.','Pick somewhere with a short line.']})]}
 };
 
 const R2=[
 {id:'pier1b',ph:'Round 2: sunset and night',n:'Old Pier 1: sunset',mn:'Old Pier 1',c:'bk',ll:'40.70084,-73.99686',go:r=>r==='D'?38:30,dwell:25,min:10,l:['A','C'],
  via:r=>r==='D'?['Chambers St station (A C)','40.71476,-74.0079']:['Fulton St station (A C)','40.7102,-74.0076'],
  st:r=>r==='D'?['Walk down Mott St to Worth St and turn right.','Turn left on Church St and walk to Chambers St station.','Take the [A] or [C] toward Brooklyn.','Get off at High St, 2 stops.','Same walk as this morning: downhill on Old Fulton St, then left at the water.']
-  :['Go back through the tunnel to the Oculus.','Follow the signs for Fulton Center and the [A] [C]. Indoors all the way.','Take the [A] or [C] toward Brooklyn.','Get off at High St, 1 stop.','Same walk as this morning: downhill on Old Fulton St, then left at the water.'],
+  :['Walk to Fulton St station.','Follow the signs for the [A] [C].','Take the [A] or [C] toward Brooklyn.','Get off at High St, 1 stop.','Same walk as this morning: downhill on Old Fulton St, then left at the water.'],
  what:()=>`Sunset is at ${fm(DAY.sun)}, to the left of the skyline. Stay a few minutes after for the afterglow.`,leaveAt:()=>DAY.sun+6},
 {id:'pebble2',n:'Pebble Beach: blue hour',mn:'Pebble Beach',c:'bk',ll:'40.70438,-73.99046',go:12,dwell:13,min:8,st:['Same walk as this morning, with the water on your left.','Pass under the Brooklyn Bridge and follow Water St.','Turn left into Main Street Park.'],
  what:'Lit bridges against a deep-blue sky. This only lasts about 20 minutes.',x:'Dark on the rocks. Use a phone light.'},
@@ -397,20 +396,21 @@ const BL={A:'ac',C:'ac',E:'ac',B:'bdfm',D:'bdfm',F:'bdfm',M:'bdfm',6:'456'};
 const bul=x=>`<span class="b b-${BL[x]}" aria-label="${x} train">${x}</span>`;
 const gm=(ll,m)=>`https://www.google.com/maps/dir/?api=1&destination=${ll}&travelmode=${m}`;
 const am=(ll,m)=>`https://maps.apple.com/?daddr=${ll}&dirflg=${m==='transit'?'r':'w'}`;
-const mapUrl=([,ll,m])=>S.map==='a'?am(ll,m):gm(ll,m);
+const mapUrl=([,ll,m])=>m==='food'?findUrl('restaurants'):S.map==='a'?am(ll,m):gm(ll,m);
 const findUrl=q=>S.map==='a'?'https://maps.apple.com/?q='+encodeURIComponent(q):'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q+' near me');
 const EXT='target="_blank" rel="noopener"';
 const mlink=m=>`<a href="${mapUrl(m)}" ${EXT}>${m[0]}</a>`;
 const stepsOf=(s,route)=>val(s.st,route).map(x=>x.replace(/\[(\w)\]/g,(m,k)=>bul(k)));
 function mapsOf(s,route){
  const via=val(s.via,route),o=[];
+ if(s.lunch)return[['Find food nearby',s.ll,'food']];
  if(s.id==='penn0')return[['Find the A C E entrance',s.ll,'walking']];
  if(via)o.push(['Walk to '+via[0],via[1],'walking']);
  o.push([(s.l?'After the train: walk to ':s.c==='br'?'The photo spot: ':'Walk to ')+(s.mn||s.n),s.ll,'walking']);
  if(s.l)o.push(['Subway problems? See other ways',s.ll,'transit']);
  return o;
 }
-const legLine=(s,route)=>{const g=val(s.go,route);return s.id==='aber'?'Start here':s.id==='penn0'?`Train · ${AM[S.am][1]-AM[S.am][0]} min`:(s.l?s.l.map(bul).join('')+' Subway':'Walk')+` · ~${g} min`};
+const legLine=(s,route)=>{const g=val(s.go,route);return s.lunch?'Your pick':s.id==='aber'?'Start here':s.id==='penn0'?`Train · ${AM[S.am][1]-AM[S.am][0]} min`:(s.l?s.l.map(bul).join('')+' Subway':'Walk')+` · ~${g} min`};
 const legHTML=(row,route)=>`<div class="leg">${legLine(row.s,route)}</div><ol class="st">${stepsOf(row.s,route).map(x=>`<li>${x}</li>`).join('')}</ol><div class="maplinks">${mapsOf(row.s,route).map(mlink).join('')}</div>`;
 const timeRow=row=>`<div class="at"><input type="time" data-tin="${row.s.id}" aria-label="Time you left" value="${toIn(Math.min(nowMin(),row.pl||row.leave))}"><button class="btn" data-at="${row.s.id}" type="button">Save</button></div>`;
 // Day page: only fixes live here
@@ -453,8 +453,8 @@ function costOf(row){
  const a=plan(),old=S.fix[row.s.id];S.fix[row.s.id]=tenAt(row);const z=plan();
  if(old)S.fix[row.s.id]=old;else delete S.fix[row.s.id];
  const o=[],by=(r,id)=>r.rows.find(x=>x.s.id===id);
- const lost=a.rows.filter(x=>!by(z,x.s.id)&&x.state==='next').map(x=>x.s.n.replace(/^Eat: /,''));
- if(lost.length&&a.route!==z.route)o.push(`You'd lose ${lost.filter(n=>n!=='Brookfield Place'||z.route==='D').join(' and ')}.`);
+ const lost=a.rows.filter(x=>!by(z,x.s.id)&&x.state==='next'&&!x.s.lunch).map(x=>x.s.n.replace(/^The /,'the '));
+ if(lost.length&&a.route!==z.route)o.push(`You'd lose ${lost.join(' and ')}.`);
  const sh=z.rows.filter(x=>{const y=by(a,x.s.id);return y&&x.s.id!==row.s.id&&x.cut&&x.d<y.d});
  if(sh.length)o.push('Shortens '+sh.map(x=>`${x.s.n} to ${Math.round(x.d)} min`).join(', ')+'.');
  z.rows.forEach(x=>{const y=by(a,x.s.id);if(x.shut&&x.state==='next'&&!(y&&y.shut))o.push(x.shut)});
@@ -507,10 +507,11 @@ function render(){
   let lbl=going?'Going to':r.live?'You\'re at':lastDone?'Next':'First',big,sm;
   if(s.id==='aber'){lbl='Start here';big=`Train at ${fm(AM[S.am][0])}`;sm=`Be on the platform by ${fm(cur.arr)}`}
   else if(s.end){lbl=going||!r.live?'Heading home':'You\'re at';big=c?`Train at ${fm(c[1])}`:'No trains left tonight';sm=(going||!r.live?`Get to Penn by ${fm(cur.arr)}`:c?`<em>${Math.round(c[1]-now)} min</em> until it leaves`:'')}
+  else if(s.lunch){lbl='Time for';big=`Must leave by ${fm(dl)}`;sm=!r.live?`Starts around ${fm(cur.arr)}`:left>=0?`<em>${left} min</em> left`:`<em class="over">${-left} min over</em>`}
   else if(going){big=`Get there ${fm(cur.arr)}`;sm=`Then leave by ${fm(dl)}`}
   else{big=`Leave by ${fm(dl)}`;sm=!r.live?`Arrive ${fm(cur.arr)}`:left>=0?`<em>${left} min</em> left here`:`<em class="over">${-left} min over</em>`}
   if(s.slot&&now<s.slot)sm+=` · your ticket is for ${fm(s.slot)}`;
-  document.getElementById('card').innerHTML=`<div class="card" style="--c:var(--${s.c})"><div class="hd"><div class="lbl">${lbl}</div><h2>${s.n}</h2><div class="when"><strong>${big}</strong>${sm}</div></div><div class="acts">${s.end?'':`<button class="btn pri full" data-done="${s.id}" type="button">${s.btn||'Done here'}</button>`}<button class="btn" data-show="1" type="button">${going||!r.live?'How to get there':'How to get here'}</button><button class="btn" data-opt="1" type="button">Options</button></div>${s.end?'':`<div class="blk">${detailHTML(cur,r)}</div>`}</div>`;
+  document.getElementById('card').innerHTML=`<div class="card" style="--c:var(--${s.c})"><div class="hd"><div class="lbl">${lbl}</div><h2>${s.n}</h2><div class="when"><strong>${big.replace(/ (AM|PM)/,'&nbsp;$1')}</strong>${sm}</div></div><div class="acts">${s.end?'':`<button class="btn pri full" data-done="${s.id}" type="button">${s.btn||'Done here'}</button>`}${s.lunch?`<a class="btn" href="${findUrl('restaurants')}" ${EXT}>Find food</a>`:`<button class="btn" data-show="1" type="button">${going||!r.live?'How to get there':'How to get here'}</button>`}<button class="btn" data-opt="1" type="button">Options</button></div>${s.end?'':`<div class="blk">${detailHTML(cur,r)}</div>`}</div>`;
   const nx=rows.slice(rows.indexOf(cur)+1).find(x=>x.state!=='skip'),n=Object.values(S.chk).filter(Boolean).length;
   document.getElementById('glance').innerHTML=(nx?`<button class="row" data-go="plan" type="button"><span><small>After this</small>${nx.s.n}</span><b>${fm(nx.arr)}</b></button>`:'')
    +(s.end?'':`<button class="row" data-go="trains" type="button"><span><small>Train home</small>${c?Math.round(c[1]-r.penn)+' min to spare':'None left tonight'}</span><b>${c?fm(c[1]):''}</b></button>`)
@@ -549,7 +550,7 @@ function showSteps(undo){
  closeSheet();showTab('now');
  const r=plan(),cur=r.rows.find(x=>x.state==='cur');if(!cur)return;
  const s=cur.s,st=stepsOf(s,r.route),ms=mapsOf(s,r.route),m=ms[0];
- document.getElementById('ovBody').innerHTML=`<p class="fade" style="--i:0">${undo?'Next stop':'Directions to'}</p><h2 class="fade" id="ovT" style="--i:.4">${s.n}</h2><p class="fade sub" style="--i:1">${legLine(s,r.route)} · there by ${fm(cur.arr)}</p><ol>${st.map((x,i)=>`<li class="fade" style="--i:${2+i*1.3}"><span>${x}</span></li>`).join('')}</ol>${ms.length>1?`<div id="ovMore" class="fade" style="--i:${2+st.length*1.3}">${ms.slice(1).map(mlink).join('')}</div>`:''}`;
+ document.getElementById('ovBody').innerHTML=`<p class="fade" style="--i:0">${undo?'Next stop':'Directions to'}</p><h2 class="fade" id="ovT" style="--i:.4">${s.n}</h2><p class="fade sub" style="--i:1">${legLine(s,r.route)} · ${s.lunch?'must leave':'there'} by ${fm(s.lunch?cur.pl:cur.arr)}</p><ol>${st.map((x,i)=>`<li class="fade" style="--i:${2+i*1.3}"><span>${x}</span></li>`).join('')}</ol>${ms.length>1?`<div id="ovMore" class="fade" style="--i:${2+st.length*1.3}">${ms.slice(1).map(mlink).join('')}</div>`:''}`;
  document.getElementById('ovMap').innerHTML=`<span>${m[0]}</span><a class="btn" href="${mapUrl(m)}" ${EXT}>Open map</a>`;
  const u=document.getElementById('ovUndo');u.hidden=!undo;if(undo){u.dataset.undo=undo;u.textContent=S.skip[undo]?'Undo skip':'Oops, not done there yet'}
  back=document.activeElement;ov.classList.remove('all');ov.hidden=false;document.body.style.overflow='hidden';
@@ -564,7 +565,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!ov.hidden)hideStep
 
 function tell(){
  const r=plan(),cur=r.rows.find(x=>x.state==='cur'),c=r.catch;
- const msg=(cur.s.end?'Heading home, going to Penn Station now.':`NYC update: ${cur.s.id==='aber'?'about to start the day':nowMin()<cur.arr?'on the way to '+cur.s.n:'at '+cur.s.n}.`)+(c?` Planning on the ${fm(c[1])} train, at Aberdeen-Matawan ${fm(c[2])}.`:'');
+ const msg=(cur.s.end?'Heading home, going to Penn Station now.':`NYC update: ${cur.s.id==='aber'?'about to start the day':cur.s.lunch?'at lunch':nowMin()<cur.arr?'on the way to '+cur.s.n:'at '+cur.s.n}.`)+(c?` Planning on the ${fm(c[1])} train, at Aberdeen-Matawan ${fm(c[2])}.`:'');
  if(navigator.share)navigator.share({text:msg}).catch(()=>{});else location.href='sms:?&body='+encodeURIComponent(msg);
 }
 
