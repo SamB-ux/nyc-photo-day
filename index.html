@@ -60,7 +60,8 @@ section{padding:22px 0 8px}
 .btn:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--warn);outline-offset:2px}
 .acts{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;padding:4px 16px 16px}
 .acts .full{grid-column:1/-1}
-.acts .pri{min-height:60px;font-size:20px}
+.btn.big{flex-direction:column;gap:1px;min-height:66px;font-size:21px;width:100%}
+.btn.big small{font-size:14px;font-weight:500;opacity:.8}
 .at{display:flex;gap:8px}
 input[type=time],select{font:16px Inter,sans-serif;min-height:44px;padding:0 10px;border-radius:10px;border:2px solid var(--rule);background:var(--bg);color:var(--ink);flex:1}
 .note{font-size:15px;border-left:3px solid var(--warn);padding-left:10px}
@@ -125,10 +126,10 @@ h3.sec{margin:26px 0 4px}
 [hidden]{display:none!important}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 #ov{position:fixed;inset:0;z-index:50;background:#111;color:#fff;display:flex;flex-direction:column;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
-#ovBody{flex:1;overflow-y:auto;width:100%;max-width:620px;margin:0 auto;padding:22px 24px 16px}
+#ovBody{flex:1;overflow-y:auto;width:100%;max-width:620px;margin:0 auto;padding:18px 24px 10px}
 #ovBody>p{color:#bdbdbd;margin:0 0 6px}
 #ovBody h2{font-size:clamp(28px,8vw,40px);margin:0 0 6px;text-wrap:balance}
-#ovBody ol{list-style:none;margin:20px 0 0;padding:0;display:grid;gap:14px}
+#ovBody ol{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:11px}
 #ovBody li{font-size:19px;line-height:1.35;font-weight:500;padding-left:16px;border-left:4px solid #f2884a}
 #ov .b,.st .b{vertical-align:middle!important;position:relative;top:-1px;width:22px;height:22px;font-size:13px;margin:0 1px}
 #ovFoot{width:100%;max-width:620px;margin:0 auto;padding:10px 24px 10px;border-top:1px solid #333;display:grid;gap:10px}
@@ -136,7 +137,8 @@ h3.sec{margin:26px 0 4px}
 #ovMore{margin-top:22px}#ovMore a{display:block;padding:10px 0;color:#bdbdbd;text-underline-offset:3px}
 #ovMap{display:grid;gap:8px;font-size:14px;color:#bdbdbd}
 #ov .btn{background:#111;color:#fff;border-color:#666}
-#ov #ovOk{background:#fff;color:#111;border-color:#fff;min-height:52px;font-size:18px}
+#ov #ovOk{background:#fff;color:#111;border-color:#fff}
+#ovX{position:absolute;right:12px;top:calc(8px + env(safe-area-inset-top,0px));z-index:1;min-height:44px;padding:0 12px;background:none;border:0;color:#bdbdbd;font:600 15px Inter,sans-serif;cursor:pointer}
 .fade{animation:fadeUp .7s ease-out calc(var(--i)*.75s) both}
 #ov.all .fade{animation:none}
 @keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
@@ -210,7 +212,7 @@ h3.sec{margin:26px 0 4px}
 </section>
 </main>
 
-<div id="ov" role="dialog" aria-modal="true" aria-labelledby="ovT" hidden><div id="ovBody"></div><div id="ovFoot"><div id="ovMap"></div><button class="btn" id="ovOk" type="button">Got it</button><button id="ovUndo" type="button">Undo</button></div></div>
+<div id="ov" role="dialog" aria-modal="true" aria-labelledby="ovT" hidden><button id="ovX" type="button" aria-label="Close directions">Close</button><div id="ovBody"></div><div id="ovFoot"><div id="ovMap"></div><div id="ovMain"></div><button id="ovUndo" type="button">Undo</button></div></div>
 
 <dialog id="sheet" aria-labelledby="shT"><div id="shBody"></div><button class="btn wide" id="shX" type="button">Close</button></dialog>
 
@@ -231,9 +233,9 @@ const AREA={bk:'Brooklyn waterfront',br:'Manhattan Bridge',ct:'Chinatown',lm:'Lo
 
 // st = the steps to get INTO a stop. [A] draws a subway bullet.
 const R1=[
-{id:'aber',ph:'Train in',n:'Aberdeen-Matawan station',c:'nj',ll:'40.4201,-74.2238',go:0,at:()=>AM[S.am][0]-11,dwell:11,min:11,keep:1,btn:'We\'re on the train',lb:'Do',
+{id:'aber',ph:'Train in',n:'Aberdeen-Matawan station',c:'nj',ll:'40.4201,-74.2238',go:0,at:()=>AM[S.am][0]-11,dwell:11,min:11,keep:1,btn:'We\'re on the train',hint:'Tap when you sit down',lb:'Do',
  st:['Be on the platform by 8:15.','Have everyone\'s tickets ready in the NJ Transit app.','Take the train toward New York Penn Station.'],what:'Get on the train to New York.',x:'The next train is an hour later, and taking it would cost you the Oculus.'},
-{id:'penn0',n:'Penn Station → A train',c:'mt',ll:'40.7523,-73.9932',go:0,at:()=>AM[S.am][1],dwell:15,min:10,keep:1,btn:'We\'re at the platform',lb:'Do',ride:'Train',
+{id:'penn0',n:'Penn Station → A train',c:'mt',ll:'40.7523,-73.9932',go:0,at:()=>AM[S.am][1],dwell:15,min:10,keep:1,btn:'We\'re at the platform',hint:'Tap when you\'re waiting for the A train',lb:'Do',
  st:['Stay on to the last stop: New York Penn Station.','Go up from the platform to the main hall.','Follow the signs for the 8 Av subway, [A] [C] [E].','Everyone taps in with their own card or phone.','Go to the Downtown &amp; Brooklyn platform.'],
  what:'Get to the platform for the A train.'},
 {id:'pier1a',ph:'Round 1: Brooklyn in daylight',n:'Old Pier 1',c:'bk',ll:'40.70084,-73.99686',go:35,dwell:30,min:15,l:['A','C'],
@@ -253,13 +255,13 @@ const R1=[
  what:'Looking down Mott between Canal and Bayard: stacked signs and fire escapes.',x:'Narrow, packed sidewalks.'},
 {id:'pell1',n:'Pell St',c:'ct',ll:'40.71484,-73.99808',go:4,dwell:10,min:5,st:['Keep walking down Mott St, past Bayard St.','Turn left on Pell St.'],what:'Signs, barber poles and neon.'},
 {id:'doy1',n:'Doyers St',c:'ct',ll:'40.71435,-73.99794',go:2,dwell:12,min:6,st:['Walk along Pell St.','Turn right on Doyers St, the small curved street.'],
- what:'The bend. Shoot into the curve from either end.',x:'Tap Done when you leave. The time picks your afternoon.'}
+ what:'The bend. Shoot into the curve from either end.',x:'The time you leave here decides whether you get the Oculus.'}
 ];
 
 const OC=(go,st)=>({id:'ocu',n:'The Oculus',c:'lm',ll:'40.71151,-74.01137',go,dwell:25,min:10,st,
  what:'Top-down shot: stand at the upper railing and shoot straight down onto the white floor and the ribs.',x:'Clouds build through the afternoon, so go for shape and symmetry if the sun is gone.'});
 // lunch has no set place: only the time to leave matters
-const LUNCH=o=>({n:'Lunch',lunch:1,btn:'Done eating',lb:'Do',min:25,what:'Eat wherever you like.',...o});
+const LUNCH=o=>({n:'Lunch',lunch:1,btn:'Done eating',hint:'Tap when you walk away',lb:'Do',min:25,what:'Eat wherever you like.',...o});
 const ROUTES={
 C:{when:'by 2:20',name:'See the Oculus',steps:[OC(21,['Follow Doyers St out to Bowery and turn right to Chatham Square.','Take Park Row and stay on it, past City Hall Park.','At the end, cross Broadway to the old church, St. Paul\'s Chapel.','Walk past the chapel to Church St.','The Oculus is the white building with ribs, across Church St.']),
  LUNCH({id:'eatbf',c:'lm',ll:'40.7102,-74.0076',go:6,dwell:35,leaveAt:()=>H(15,40),st:['Eat anywhere you like around the Oculus.','Stay close to Fulton St station. Your next train leaves from there.']})]},
@@ -292,7 +294,7 @@ const R2=[
 {id:'stpat',n:'St. Patrick\'s Cathedral',c:'mt',ll:'40.75861,-73.97653',go:10,dwell:15,min:8,
  st:['Cross 6th Ave and go up to 51st St.','Walk along 51st St to 5th Ave. It skips most of the tree crowd.','Cross 5th Ave.','The front doors are right there.'],
  what:'The inside first, then the lit-up front from across 5th Ave.',x:'Closing time is listed as 8:45 in most places and 8:00 in some. The outside works any time.'},
-{id:'tor',n:'Top of the Rock',c:'tr',ll:'40.75904,-73.97935',go:7,dwell:75,min:55,slot:H(20,45),deck:15,
+{id:'tor',n:'Top of the Rock',c:'tr',ll:'40.75904,-73.97935',go:7,dwell:75,min:55,slot:H(20,45),deck:15,out:'Tap when you\'re back down on the street',
  st:['Cross back over 5th Ave and walk along 50th St.','Pass the tree. Two minutes for a photo is fine.','The entrance is on 50th St, before 6th Ave.','Have your tickets open.'],
  what:'8:45 slot. About 15 min to get up, 45 min on the deck, then 15 min in line to come down.',x:'No regular tripods. Windy on the roof.'},
 {id:'hmart',ph:'Home',n:'H Mart',c:'mt',ll:'40.74784,-73.98744',go:18,dwell:25,min:12,l:['D','F'],lb:'Do',close:H(23,0),via:['47–50 Sts–Rockefeller Ctr station','40.7586,-73.98106'],
@@ -314,7 +316,7 @@ const fromIn=v=>{const[h,m]=v.split(':').map(Number);return lateNight(h*60+m)};
 const nowMin=()=>{const d=new Date();return lateNight(d.getHours()*60+d.getMinutes())};
 const val=(v,r)=>typeof v==='function'?v(r):v;
 
-const DEF=()=>({am:'7216',auto:true,practice:false,route:'auto',target:null,done:{},skip:{},fix:{},chk:{},map:'g'});
+const DEF=()=>({am:'7216',auto:true,practice:false,route:'auto',target:null,done:{},here:{},skip:{},fix:{},chk:{},map:'g',last:null});
 let S;
 try{S=Object.assign(DEF(),JSON.parse(localStorage.getItem('nycday2')||'{}'))}catch(e){S=DEF()}
 if(S.route!=='auto'&&!ROUTES[S.route])S.route='auto';
@@ -322,7 +324,7 @@ const save=()=>{try{localStorage.setItem('nycday2',JSON.stringify(S))}catch(e){}
 const tripDay=()=>{const d=new Date(Date.now()-4*36e5);return d.getFullYear()===2026&&d.getMonth()===11&&d.getDate()===26};
 const isLive=()=>S.practice||tripDay();
 // anything tapped before the trip day was a try-out: wipe it when the day starts
-const settle=()=>{if(S.trial&&tripDay()){S.done={};S.skip={};S.fix={};S.trial=false;S.practice=false;save();syncSet()}};
+const settle=()=>{if(S.trial&&tripDay()){S.done={};S.here={};S.skip={};S.fix={};S.last=null;S.trial=false;S.practice=false;save();syncSet()}};
 const target=()=>TR.find(t=>t[0]===S.target)||TR.find(t=>t[0]===DEFT);
 const pick=t=>t<=H(14,20)?'C':'D';
 
@@ -333,13 +335,14 @@ function run(cuts,live,useDone,force){
  const go=list=>{for(const s of list){
   const r={s,notes:[],cut:false};
   if(skip[s.id]){r.arr=t;r.leave=t;r.state='skip';rows.push(r);continue}
-  r.arr=s.at?s.at():t+val(s.go,route);
+  const due=s.at?s.at():t+val(s.go,route),hr=useDone?S.here[s.id]:null;
+  r.arr=hr!=null?hr:due;r.there=hr!=null;
   if(s.end){r.leave=r.arr;r.state=cur?'next':'cur';cur=true}
-  else if(done[s.id]!=null){r.leave=done[s.id];r.state='done'}
+  else if(done[s.id]!=null){r.leave=done[s.id];r.arr=Math.min(r.arr,r.leave);r.state='done'}
   else{
    let d=s.dwell;if(cuts.has(s.id)){d=cuts.get(s.id);r.cut=d<s.dwell}
    if(s.id==='stpat'&&r.arr>H(20,30)){d=Math.min(d,s.min);r.notes.push('Outside only: it will probably be closed or closing.')}
-   const st=s.slot?Math.max(r.arr,s.slot):r.arr;
+   const st=Math.max(r.arr,due,s.slot||0); // early arrivals keep their planned leave time
    if(s.slot&&r.arr>s.slot+5)r.notes.push(`You'll be ${Math.round(r.arr-s.slot)} min late for your ${fm(s.slot)} slot. Late entry isn't guaranteed: cut something earlier.`);
    if(s.slot&&r.arr<s.slot-5)r.notes.push(`You're early. Your slot isn't until ${fm(s.slot)}.`);
    r.d=d;r.leave=st+d;
@@ -412,6 +415,9 @@ function mapsOf(s,route){
 }
 const legLine=(s,route)=>{const g=val(s.go,route);return s.lunch?'Your pick':s.id==='aber'?'Start here':s.id==='penn0'?`Train · ${AM[S.am][1]-AM[S.am][0]} min`:(s.l?s.l.map(bul).join('')+' Subway':'Walk')+` · ~${g} min`};
 const legHTML=(row,route)=>`<div class="leg">${legLine(row.s,route)}</div><ol class="st">${stepsOf(row.s,route).map(x=>`<li>${x}</li>`).join('')}</ol><div class="maplinks">${mapsOf(row.s,route).map(mlink).join('')}</div>`;
+// The big button always says what just happened: arrived, or leaving.
+const bigBtn=(row,id)=>{const s=row.s,one=!!s.btn,arrive=!one&&!row.there;
+ return`<button class="btn pri full big" ${id?`id="${id}" `:''}${arrive?`data-here="${s.id}"`:`data-done="${s.id}"`} type="button">${one?s.btn:arrive?'We\'re here':'We\'re leaving'}<small>${one?s.hint:arrive?'Tap when you get there':s.out||'Tap when you walk away'}</small></button>`};
 const timeRow=row=>`<div class="at"><input type="time" data-tin="${row.s.id}" aria-label="Time you left" value="${toIn(Math.min(nowMin(),row.pl||row.leave))}"><button class="btn" data-at="${row.s.id}" type="button">Save</button></div>`;
 // Day page: only fixes live here
 function fixHTML(row){
@@ -428,10 +434,11 @@ function drawSheet(){
  if(!s.end){
   h+=`<h3 class="sec">${s.n}</h3>`;
   if(s.id==='aber')h+=`<button class="row" data-go="trains" type="button"><span>Missed the train?<small>Pick a later one</small></span></button>`;
-  if(!s.keep)h+=ask==='ten'?`<div class="pv"><p><b>Stay 10 more minutes?</b><br>${costOf(row)}</p><div class="two"><button class="btn pri" data-ten="yes" type="button">Yes, stay</button><button class="btn" data-ask="" type="button">No</button></div></div>`:`<button class="row" data-ask="ten" type="button"><span>Stay 10 more minutes<small>See what it costs first</small></span></button>`;
-  h+=ask==='time'?`<div class="pv"><p><b>What time did you leave?</b></p>${timeRow(row)}</div>`:`<button class="row" data-ask="time" type="button"><span>We already left<small>Forgot to tap Done? Set the time</small></span></button>`;
+  if(row.there||s.lunch)h+=ask==='ten'?`<div class="pv"><p><b>Stay 10 more minutes?</b><br>${costOf(row)}</p><div class="two"><button class="btn pri" data-ten="yes" type="button">Yes, stay</button><button class="btn" data-ask="" type="button">No</button></div></div>`:`<button class="row" data-ask="ten" type="button"><span>Stay 10 more minutes<small>See what it costs first</small></span></button>`;
+  h+=ask==='time'?`<div class="pv"><p><b>What time did you leave?</b></p>${timeRow(row)}</div>`:`<button class="row" data-ask="time" type="button"><span>We already left<small>Forgot to tap? Set the time</small></span></button>`;
   if(!s.keep)h+=`<button class="row" data-skip="${s.id}" type="button"><span>Skip this stop<small>Go straight to the next one</small></span></button>`;
  }
+ if(S.last)h+=`<button class="row" data-back="1" type="button"><span>Undo my last tap<small>${{here:'We\'re here',done:'Left',skip:'Skipped'}[S.last.k]}: ${ALL.find(x=>x.id===S.last.id).n}</small></span></button>`;
  h+=`<h3 class="sec">Find nearby</h3><div class="near">${[['Restroom','public restroom'],['Coffee','coffee'],['Food','quick food'],['Pharmacy','pharmacy']].map(([a,q])=>`<a class="btn" href="${findUrl(q)}" ${EXT}>${a}</a>`).join('')}</div>`;
  h+=`<h3 class="sec">Tell someone</h3><button class="row" data-tell="1" type="button"><span>Text our status<small>Where we are and our train home</small></span></button>`;
  document.getElementById('shBody').innerHTML=h;
@@ -503,15 +510,18 @@ function render(){
  document.getElementById('banners').innerHTML=bn;
 
  if(cur){
-  const s=cur.s,pl=cur.pl||cur.leave,dl=s.deck?pl-s.deck:pl,left=Math.round(dl-now),going=r.live&&now<cur.arr;
-  let lbl=going?'Going to':r.live?'You\'re at':lastDone?'Next':'First',big,sm;
+  const s=cur.s,pl=cur.pl||cur.leave,dl=s.deck?pl-s.deck:pl,left=Math.round(dl-now),one=!!s.btn,at=cur.there;
+  const cd=!r.live?'':left>=0?`<em>${left} min</em> left`:`<em class="over">${-left} min over</em>`;
+  let lbl=at?'You\'re at':'Going to',big,sm;
   if(s.id==='aber'){lbl='Start here';big=`Train at ${fm(AM[S.am][0])}`;sm=`Be on the platform by ${fm(cur.arr)}`}
-  else if(s.end){lbl=going||!r.live?'Heading home':'You\'re at';big=c?`Train at ${fm(c[1])}`:'No trains left tonight';sm=(going||!r.live?`Get to Penn by ${fm(cur.arr)}`:c?`<em>${Math.round(c[1]-now)} min</em> until it leaves`:'')}
-  else if(s.lunch){lbl='Time for';big=`Must leave by ${fm(dl)}`;sm=!r.live?`Starts around ${fm(cur.arr)}`:left>=0?`<em>${left} min</em> left`:`<em class="over">${-left} min over</em>`}
-  else if(going){big=`Get there ${fm(cur.arr)}`;sm=`Then leave by ${fm(dl)}`}
-  else{big=`Leave by ${fm(dl)}`;sm=!r.live?`Arrive ${fm(cur.arr)}`:left>=0?`<em>${left} min</em> left here`:`<em class="over">${-left} min over</em>`}
-  if(s.slot&&now<s.slot)sm+=` · your ticket is for ${fm(s.slot)}`;
-  document.getElementById('card').innerHTML=`<div class="card" style="--c:var(--${s.c})"><div class="hd"><div class="lbl">${lbl}</div><h2>${s.n}</h2><div class="when"><strong>${big.replace(/ (AM|PM)/,'&nbsp;$1')}</strong>${sm}</div></div><div class="acts">${s.end?'':`<button class="btn pri full" data-done="${s.id}" type="button">${s.btn||'Done here'}</button>`}${s.lunch?`<a class="btn" href="${findUrl('restaurants')}" ${EXT}>Find food</a>`:`<button class="btn" data-show="1" type="button">${going||!r.live?'How to get there':'How to get here'}</button>`}<button class="btn" data-opt="1" type="button">Options</button></div>${s.end?'':`<div class="blk">${detailHTML(cur,r)}</div>`}</div>`;
+  else if(s.id==='penn0'){big=`Be there by ${fm(dl)}`;sm=`Your train gets to Penn at ${fm(cur.arr)}`}
+  else if(s.lunch){lbl='Time for';big=`Must leave by ${fm(dl)}`;sm=cd}
+  else if(s.end){big=c?`Train at ${fm(c[1])}`:'No trains left tonight';sm=at&&c&&r.live?`<em>${Math.round(c[1]-now)} min</em> until it leaves`:`Get to Penn by ${fm(cur.arr)}`}
+  else if(!at){big=`Get there by ${fm(cur.arr)}`;sm=r.live&&now>cur.arr?'You should be there about now':`Then leave by ${fm(dl)}`}
+  else{big=`${s.deck?'Leave the deck by':'Leave by'} ${fm(dl)}`;sm=cd}
+  if(s.slot&&now<s.slot)sm+=`${sm?' · ':''}your ticket is for ${fm(s.slot)}`;
+  const main=s.end&&at?'':bigBtn(cur),dir=s.lunch?`<a class="btn" href="${findUrl('restaurants')}" ${EXT}>Find food</a>`:at||s.id==='aber'?'':'<button class="btn" data-show="1" type="button">Directions</button>';
+  document.getElementById('card').innerHTML=`<div class="card" style="--c:var(--${s.c})"><div class="hd"><div class="lbl">${lbl}</div><h2>${s.n}</h2><div class="when"><strong>${big.replace(/ (AM|PM)/,'&nbsp;$1')}</strong>${sm}</div></div><div class="acts">${main}${dir}<button class="btn${dir?'':' full'}" data-opt="1" type="button">Options</button></div>${(at||one)&&!s.end?`<div class="blk">${detailHTML(cur,r)}</div>`:''}</div>`;
   const nx=rows.slice(rows.indexOf(cur)+1).find(x=>x.state!=='skip'),n=Object.values(S.chk).filter(Boolean).length;
   document.getElementById('glance').innerHTML=(nx?`<button class="row" data-go="plan" type="button"><span><small>After this</small>${nx.s.n}</span><b>${fm(nx.arr)}</b></button>`:'')
    +(s.end?'':`<button class="row" data-go="trains" type="button"><span><small>Train home</small>${c?Math.round(c[1]-r.penn)+' min to spare':'None left tonight'}</span><b>${c?fm(c[1]):''}</b></button>`)
@@ -520,7 +530,7 @@ function render(){
 
  const dt=rows.find(x=>x.s.id==='doy1');
  document.getElementById('aftSum').textContent='Afternoon: '+ROUTES[r.route].name;
- document.getElementById('decide').innerHTML=['auto','C','D'].map(k=>`<button class="row" type="button" data-route="${k}" aria-pressed="${S.route===k}"><span>${k==='auto'?'Pick for me':ROUTES[k].name}<small>${k==='auto'?`Goes by when you leave Doyers St (${S.done.doy1!=null?'you left':'planned'} ${fm(dt.leave)})`:'Best if you leave Doyers St '+ROUTES[k].when}</small></span></button>`).join('');
+ document.getElementById('decide').innerHTML=['auto','C','D'].map(k=>`<button class="row" type="button" data-route="${k}" aria-pressed="${S.route===k}"><span>${k==='auto'?'Pick for me':ROUTES[k].name}<small>${k==='auto'?`Depends on when you leave Doyers St (${S.done.doy1!=null?'you left':'planned'} ${fm(dt.leave)})`:'Best if you leave Doyers St '+ROUTES[k].when}</small></span></button>`).join('');
 
  const open=new Set([...document.querySelectorAll('ol.tl details[open]')].map(d=>d.dataset.id));
  document.getElementById('tl').innerHTML=rows.map(x=>{
@@ -541,7 +551,7 @@ document.getElementById('sAuto').addEventListener('change',e=>{S.auto=e.target.c
 document.getElementById('sPractice').addEventListener('change',e=>{S.practice=e.target.checked;save();render()});
 const rs=document.getElementById('reset');let armed=0;
 rs.addEventListener('click',()=>{if(!armed){armed=1;rs.textContent='Tap again to clear everything you marked';setTimeout(()=>{armed=0;rs.textContent='Start the day over'},4000);return}
- S.done={};S.skip={};S.fix={};S.trial=false;S.route='auto';armed=0;rs.textContent='Start the day over';save();render()});
+ S.done={};S.here={};S.skip={};S.fix={};S.last=null;S.trial=false;S.route='auto';armed=0;rs.textContent='Start the day over';save();render()});
 
 // full-screen steps, one line fading in at a time
 const ov=document.getElementById('ov');
@@ -549,15 +559,17 @@ let back=null;
 function showSteps(undo){
  closeSheet();showTab('now');
  const r=plan(),cur=r.rows.find(x=>x.state==='cur');if(!cur)return;
+ if(cur.s.lunch){hideSteps();return} // nowhere set to walk to
  const s=cur.s,st=stepsOf(s,r.route),ms=mapsOf(s,r.route),m=ms[0];
- document.getElementById('ovBody').innerHTML=`<p class="fade" style="--i:0">${undo?'Next stop':'Directions to'}</p><h2 class="fade" id="ovT" style="--i:.4">${s.n}</h2><p class="fade sub" style="--i:1">${legLine(s,r.route)} · ${s.lunch?'must leave':'there'} by ${fm(s.lunch?cur.pl:cur.arr)}</p><ol>${st.map((x,i)=>`<li class="fade" style="--i:${2+i*1.3}"><span>${x}</span></li>`).join('')}</ol>${ms.length>1?`<div id="ovMore" class="fade" style="--i:${2+st.length*1.3}">${ms.slice(1).map(mlink).join('')}</div>`:''}`;
+ document.getElementById('ovBody').innerHTML=`<p class="fade" style="--i:0">${undo?'Next stop':'Going to'}</p><h2 class="fade" id="ovT" style="--i:.4">${s.n}</h2><p class="fade sub" style="--i:1">${legLine(s,r.route)} · there by ${fm(s.id==='penn0'?cur.pl:cur.arr)}</p><ol>${st.map((x,i)=>`<li class="fade" style="--i:${2+i*1.3}"><span>${x}</span></li>`).join('')}</ol>${ms.length>1?`<div id="ovMore" class="fade" style="--i:${2+st.length*1.3}">${ms.slice(1).map(mlink).join('')}</div>`:''}`;
  document.getElementById('ovMap').innerHTML=`<span>${m[0]}</span><a class="btn" href="${mapUrl(m)}" ${EXT}>Open map</a>`;
- const u=document.getElementById('ovUndo');u.hidden=!undo;if(undo){u.dataset.undo=undo;u.textContent=S.skip[undo]?'Undo skip':'Oops, not done there yet'}
+ document.getElementById('ovMain').innerHTML=bigBtn(cur,'ovOk');
+ const u=document.getElementById('ovUndo');u.hidden=!undo;if(undo){u.dataset.undo=undo;u.textContent=S.skip[undo]?'Undo skip':'Oops, we haven\'t left yet'}
  back=document.activeElement;ov.classList.remove('all');ov.hidden=false;document.body.style.overflow='hidden';
  document.getElementById('ovBody').scrollTop=0;document.getElementById('ovOk').focus({preventScroll:true});
 }
 function hideSteps(){ov.hidden=true;document.body.style.overflow='';window.scrollTo(0,0);if(back&&back.isConnected)back.focus({preventScroll:true})}
-document.getElementById('ovOk').addEventListener('click',hideSteps);
+document.getElementById('ovX').addEventListener('click',hideSteps);
 // long lists: keep the line that is fading in on screen
 document.getElementById('ovBody').addEventListener('animationstart',e=>{if(e.target.tagName==='LI')e.target.scrollIntoView({block:'nearest',behavior:'smooth'})});
 document.getElementById('ovBody').addEventListener('click',()=>ov.classList.add('all'));
@@ -565,12 +577,12 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!ov.hidden)hideStep
 
 function tell(){
  const r=plan(),cur=r.rows.find(x=>x.state==='cur'),c=r.catch;
- const msg=(cur.s.end?'Heading home, going to Penn Station now.':`NYC update: ${cur.s.id==='aber'?'about to start the day':cur.s.lunch?'at lunch':nowMin()<cur.arr?'on the way to '+cur.s.n:'at '+cur.s.n}.`)+(c?` Planning on the ${fm(c[1])} train, at Aberdeen-Matawan ${fm(c[2])}.`:'');
+ const msg=(cur.s.end?'Heading home, going to Penn Station now.':`NYC update: ${cur.s.id==='aber'?'about to start the day':cur.s.lunch?'at lunch':!cur.there?'on the way to '+cur.s.n:'at '+cur.s.n}.`)+(c?` Planning on the ${fm(c[1])} train, at Aberdeen-Matawan ${fm(c[2])}.`:'');
  if(navigator.share)navigator.share({text:msg}).catch(()=>{});else location.href='sms:?&body='+encodeURIComponent(msg);
 }
 
 document.addEventListener('click',e=>{
- const t=e.target.closest('[data-done],[data-at],[data-skip],[data-undo],[data-route],[data-train],[data-am],[data-ten],[data-show],[data-tab],[data-go],[data-opt],[data-ask],[data-tell]');if(!t)return;
+ const t=e.target.closest('[data-here],[data-back],[data-done],[data-at],[data-skip],[data-undo],[data-route],[data-train],[data-am],[data-ten],[data-show],[data-tab],[data-go],[data-opt],[data-ask],[data-tell]');if(!t)return;
  const d=t.dataset,curId=()=>plan().rows.find(x=>x.state==='cur').s.id,was=curId();
  if(d.tab||d.go){closeSheet();showTab(d.tab||d.go);return}
  if(d.show){showSteps();return}
@@ -578,6 +590,8 @@ document.addEventListener('click',e=>{
  if(d.tell){tell();return}
  if(d.ask!=null){ask=d.ask;drawSheet();return}
  if(d.ten){S.fix[was]=tenAt(plan().rows.find(x=>x.s.id===was));if(!tripDay())S.trial=true;save();render();closeSheet();return}
+ if(d.back){const l=S.last;if(l){delete S[l.k][l.id];delete S.fix[l.id]}S.last=null;save();render();closeSheet();showTab('now');return}
+ if(d.here){S.here[d.here]=isLive()?nowMin():Math.round(plan().rows.find(x=>x.s.id===d.here).arr);S.last={k:'here',id:d.here};if(!tripDay())S.trial=true;save();render();hideSteps();showTab('now');return}
  if(!tripDay()&&(d.done!=null||d.at!=null||d.skip!=null))S.trial=true;
  if(d.done!=null){S.done[d.done]=isLive()?nowMin():Math.round(plan().rows.find(x=>x.s.id===d.done).leave);delete S.skip[d.done]}
  else if(d.at!=null){const v=t.parentNode.querySelector('input').value;if(!v)return;S.done[d.at]=fromIn(v);delete S.skip[d.at]}
@@ -586,6 +600,7 @@ document.addEventListener('click',e=>{
  else if(d.route!=null)S.route=d.route;
  else if(d.train!=null)S.target=d.train;
  else if(d.am!=null){S.am=d.am;syncSet()}
+ if(d.undo!=null)S.last=null;else if(d.done||d.at||d.skip)S.last={k:d.skip?'skip':'done',id:d.done||d.at||d.skip};
  save();render();closeSheet();
  if((d.done!=null||d.at!=null||d.skip!=null)&&curId()!==was)showSteps(was);
  if(t.id==='ovUndo')hideSteps();
