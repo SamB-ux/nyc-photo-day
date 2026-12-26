@@ -15,10 +15,10 @@
 <style>
 /* VOICE a working trip tool for a phone held in a cold hand: big targets, one thing at a time
    IDEA NYC subway signage: black sign band, line-colour bullets, every stop a station on a coloured rail
-   PICTURE the live "Now" card: where you are, when to leave, how to get to the next place, one-tap maps
+   PICTURE the live "Now" card: where you are, when to leave, one big Done button
    COLOUR white / black sign band; subway line colours mark areas; sunset orange marks warnings
    TYPE Inter Tight 700 + Inter, the closest free cut to the subway's Helvetica signs
-   LAYOUT one column up to 720px; sticky top status, fixed bottom tab bar; timeline below */
+   LAYOUT four separate pages behind a fixed tab bar; anything secondary about a stop lives in the Options sheet */
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f0f10);--ink:light-dark(#111,#f1f1f1);--mut:light-dark(#5a5f66,#a9adb3);--rule:light-dark(#e2e2e2,#2b2b2e);--pan:light-dark(#f4f4f2,#1a1a1c);--sign:#111;
 --bk:light-dark(#0039a6,#4d86ec);--br:#808183;--ct:#ee352e;--lm:#00933c;--sh:#e8b800;--mt:#ff6319;--tr:#b933ad;--nj:#6b4fbb;--warn:#f2884a;--ok:#00933c;--bad:#e0261b}
 :root[data-theme=light]{color-scheme:light}
@@ -39,33 +39,28 @@ a{color:inherit}
 .chip{font-size:13px;font-weight:700;padding:4px 10px;border-radius:999px;white-space:nowrap;background:#333;color:#fff}
 .chip.ok{background:var(--ok)}.chip.late{background:var(--bad)}.chip.ahead{background:var(--bk)}
 section{padding:22px 0 8px}
-.status{background:var(--sign);color:#fff;border-radius:10px;padding:14px 16px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px;align-items:end}
-.status .big{font:700 30px/1.05 "Inter Tight",sans-serif;white-space:nowrap}
-.status small{color:#bdbdbd;font-size:13px;display:block}
-.status .r{text-align:right}
 .banner{margin-top:10px;border-radius:8px;padding:10px 12px;font-size:15px;background:var(--pan);border-left:5px solid var(--warn)}
 .banner.bad{border-left-color:var(--bad)}
 .card{margin-top:14px;border:2px solid var(--ink);border-radius:12px;overflow:hidden}
 .card .hd{padding:14px 16px 12px;border-left:10px solid var(--c)}
 .card .lbl{font-size:13px;font-weight:700;color:var(--mut)}
 .card h2{font-size:clamp(26px,7vw,34px);margin:2px 0 6px}
-.times{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:15px;color:var(--mut)}
-.times b{color:var(--ink);font-size:17px;white-space:nowrap}
-.cd{font-weight:700;white-space:nowrap}
-.cd.over{color:var(--bad)}
+.when{font-size:15px;color:var(--mut)}
+.when strong{display:block;font:700 30px/1.15 "Inter Tight",sans-serif;color:var(--ink);letter-spacing:-.02em}
+.when em{font-style:normal;font-weight:700;color:var(--ink)}
+.when em.over{color:var(--bad)}
 .blk{padding:12px 16px;border-top:1px solid var(--rule)}
 .blk h4{margin:0 0 6px;font-size:13px;color:var(--mut);font-weight:700}
 .leg{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:6px;font-weight:600}
-.maps{display:grid;gap:8px;margin-top:10px}
-.mrow{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px;align-items:center;font-size:14px}
-.mrow span{color:var(--mut)}
+.maplinks{display:grid;gap:4px;margin:8px 0}
+.maplinks a{display:flex;align-items:center;min-height:44px;font-weight:600;text-underline-offset:3px;color:var(--bk)}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 14px;border-radius:10px;border:2px solid var(--ink);background:var(--bg);color:var(--ink);font:600 15px Inter,sans-serif;text-decoration:none;cursor:pointer;white-space:nowrap}
 .btn.pri{background:var(--ink);color:var(--bg);font-size:17px}
-.btn.go{background:var(--bk);border-color:var(--bk);color:#fff}
 .btn.sm{min-height:40px;padding:0 12px;font-size:14px}
 .btn:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--warn);outline-offset:2px}
-.acts{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;padding:14px 16px;border-top:1px solid var(--rule);background:var(--pan)}
+.acts{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;padding:4px 16px 16px}
 .acts .full{grid-column:1/-1}
+.acts .pri{min-height:60px;font-size:20px}
 .at{display:flex;gap:8px}
 input[type=time],select{font:16px Inter,sans-serif;min-height:44px;padding:0 10px;border-radius:10px;border:2px solid var(--rule);background:var(--bg);color:var(--ink);flex:1}
 .note{font-size:15px;border-left:3px solid var(--warn);padding-left:10px}
@@ -73,37 +68,34 @@ input[type=time],select{font:16px Inter,sans-serif;min-height:44px;padding:0 10p
 .b{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;font:700 15px/1 Helvetica,Arial,sans-serif;color:#fff;flex:none}
 .b-ac{background:#0039a6}.b-bdfm{background:#ff6319}.b-456{background:#00933c}
 .walk{font-weight:700}
-#next{margin-top:10px;display:grid;gap:6px}
-#next>div{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:baseline;font-size:15px;padding:8px 12px;border-radius:8px;background:var(--pan)}
-#next b{font-variant-numeric:tabular-nums;white-space:nowrap}
-#next em{font-style:normal;color:var(--mut);white-space:nowrap;font-size:14px}
-.routes{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:8px 0 6px}
-.routes button{min-height:52px;border-radius:8px;border:2px solid var(--rule);background:var(--bg);color:var(--ink);font:600 13px/1.2 Inter,sans-serif;padding:4px;cursor:pointer}
-.routes button b{display:block;font-size:17px}
-.routes button[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 -4px 0 var(--warn)}
+.rows{display:grid;margin-top:14px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:52px;padding:8px 2px;border:0;border-bottom:1px solid var(--rule);background:none;color:var(--ink);font:500 16px/1.35 Inter,sans-serif;text-align:left;text-decoration:none;cursor:pointer}
+.row small{display:block;font-size:14px;color:var(--mut);font-weight:400}
+.row b{white-space:nowrap}
+.row[aria-pressed=true]{font-weight:700}
+.row[aria-pressed=true]::after,.pick .row[aria-pressed=true]::after{content:"\2713";font-weight:700;color:var(--ok)}
+.row[data-go]::after,.row[data-ask]::after{content:"\203A";font-size:24px;line-height:1;color:var(--mut)}
+.row[data-go] b{margin-left:auto}
+details.info summary::after{content:"+";margin-left:auto;font-size:22px;font-weight:500;color:var(--mut)}
+details.info[open] summary::after{content:"\2212"}
+#aft summary::after{content:"Change";font-size:15px;font-weight:600;color:var(--bk)}#aft[open] summary::after{content:"Close"}
+.row.no{color:var(--mut);text-decoration:line-through}
+.row:focus-visible,nav.tabs button:focus-visible{outline:3px solid var(--warn);outline-offset:-3px}
 .why{font-size:14px;color:var(--mut)}
 ol.tl{list-style:none;margin:10px 0 0;padding:0}
-ol.tl li{border-left:8px solid var(--c);margin-left:4px}
+ol.tl>li{border-left:8px solid var(--c);margin-left:4px}
 ol.tl details{border-bottom:1px solid var(--rule)}
 ol.tl summary{list-style:none;display:grid;grid-template-columns:62px minmax(0,1fr) auto;gap:10px;align-items:baseline;padding:12px 4px 12px 12px;cursor:pointer;min-height:48px}
 ol.tl summary::-webkit-details-marker{display:none}
 ol.tl summary b{font:700 17px/1.2 "Inter Tight",sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
 ol.tl summary span{font-weight:600}
 ol.tl summary em{font-style:normal;font-size:13px;color:var(--mut);white-space:nowrap;text-align:right}
-ol.tl li.done summary span,ol.tl li.skip summary span{text-decoration:line-through;color:var(--mut)}
-ol.tl li.cur summary{background:color-mix(in srgb,var(--warn) 18%,transparent)}
-ol.tl li.cur summary span::after{content:" \2190 now";color:var(--bad);font-size:13px}
+ol.tl>li.done summary span,ol.tl>li.skip summary span{text-decoration:line-through;color:var(--mut)}
+ol.tl>li.cur summary{background:color-mix(in srgb,var(--warn) 18%,transparent)}
+ol.tl>li.cur summary span::after{content:" \2190 now";color:var(--bad);font-size:13px}
 ol.tl .in{padding:4px 12px 14px 14px;font-size:15px}
 ol.tl .in .acts{margin:10px -12px 0 -14px}
 .phase{margin:18px 0 0;font:700 14px Inter,sans-serif;color:var(--mut);padding-left:4px}
-table{border-collapse:collapse;width:100%;font-size:15px}
-th,td{text-align:left;padding:9px 8px 9px 0;border-bottom:1px solid var(--rule);vertical-align:top}
-th{font-size:13px;color:var(--mut)}
-td.n{font-variant-numeric:tabular-nums;white-space:nowrap}
-tr.tg td{font-weight:700}
-tr.no td{color:var(--mut);text-decoration:line-through}
-.tag{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:1px 8px;background:var(--ok);color:#fff;white-space:nowrap}
-.tag.t{background:var(--ink);color:var(--bg)}
 .set{display:grid;gap:12px}
 .set label{display:grid;gap:4px;font-weight:600;font-size:15px}
 .tog{display:flex!important;grid-template-columns:none;align-items:center;gap:10px;min-height:44px}
@@ -112,26 +104,26 @@ details.info{border-top:1px solid var(--rule);padding:4px 0}
 details.info summary{font-weight:700;min-height:48px;display:flex;align-items:center;cursor:pointer}
 details.info ul{padding-left:18px;margin:0 0 12px}
 details.info li{margin-bottom:6px}
-nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--sign);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding-bottom:env(safe-area-inset-bottom,0px)}
-nav.tabs a{color:#fff;text-decoration:none;font:600 13px Inter,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:60px}
-nav.tabs a i{width:22px;height:4px;border-radius:2px;background:#555}
-nav.tabs a.on i{background:var(--warn)}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--sign);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding-bottom:env(safe-area-inset-bottom,0px)}
+nav.tabs button{color:#bdbdbd;background:none;border:0;cursor:pointer;font:600 15px Inter,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:60px}
+nav.tabs button i{width:22px;height:4px;border-radius:2px;background:#555}
+nav.tabs button.on{color:#fff}nav.tabs button.on i{background:var(--warn)}
 .foot{color:var(--mut);font-size:13px;padding:20px 0 30px}
-@media(max-width:420px){.routes button{font-size:12px}.mrow{grid-template-columns:minmax(0,1fr) auto auto}.status .big{font-size:26px}}
-#now{display:flex;flex-direction:column}
-#now>*{order:2}#status,#banners{order:0!important}
+section>h2+.why{margin-bottom:14px}
+h3.sec{margin:26px 0 4px}
 .st{margin:0;padding-left:22px}.st li{margin-bottom:5px}.st .b,#ov .sub .b{width:22px;height:22px;font-size:13px;vertical-align:-5px}
 .wide{width:100%;margin-top:10px}
 .two{display:flex;gap:8px}.two>*{flex:1}
-.pv{background:var(--bg);border:2px solid var(--warn);border-radius:10px;padding:12px}
-.btn.sm.pri{font-size:14px}
-.near{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:14px}
-.near .btn{padding:0 4px;font-size:14px}
-#check{margin-top:14px;border:2px solid var(--rule);border-radius:12px;padding:14px 16px}
+.near{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:6px}
+#sheet{width:100%;max-width:560px;max-height:88dvh;margin:auto auto 0;padding:18px 20px calc(18px + env(safe-area-inset-bottom,0px));border:0;border-radius:18px 18px 0 0;background:var(--bg);color:var(--ink);overflow-y:auto}
+#sheet::backdrop{background:rgba(0,0,0,.55)}
+#sheet h3.sec:first-of-type{margin-top:12px}
+.pv{padding:10px 0 14px;border-bottom:1px solid var(--rule)}
 #check label{display:flex;gap:12px;align-items:center;min-height:44px}
 #check input{width:22px;height:22px;flex:none}
 #check label:has(:checked){color:var(--mut);text-decoration:line-through}
 [hidden]{display:none!important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 #ov{position:fixed;inset:0;z-index:50;background:#111;color:#fff;display:flex;flex-direction:column;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
 #ovBody{flex:1;overflow-y:auto;width:100%;max-width:620px;margin:0 auto;padding:22px 24px 16px}
 #ovBody>p{color:#bdbdbd;margin:0 0 6px}
@@ -141,6 +133,7 @@ nav.tabs a.on i{background:var(--warn)}
 #ov .b,.st .b{vertical-align:middle!important;position:relative;top:-1px;width:22px;height:22px;font-size:13px;margin:0 1px}
 #ovFoot{width:100%;max-width:620px;margin:0 auto;padding:10px 24px 10px;border-top:1px solid #333;display:grid;gap:10px}
 #ovUndo{background:none;border:0;color:#bdbdbd;font:500 15px Inter,sans-serif;text-decoration:underline;min-height:44px;margin:-4px 0 -8px;cursor:pointer}
+#ovMore{margin-top:22px}#ovMore a{display:block;padding:10px 0;color:#bdbdbd;text-underline-offset:3px}
 #ovMap{display:grid;gap:8px;font-size:14px;color:#bdbdbd}
 #ov .btn{background:#111;color:#fff;border-color:#666}
 #ov #ovOk{background:#fff;color:#111;border-color:#fff;min-height:52px;font-size:18px}
@@ -156,9 +149,36 @@ nav.tabs a.on i{background:var(--warn)}
 
 <main class="wrap">
 <section id="now">
- <div class="status" id="status"></div>
+ <h2 class="sr">Now</h2>
  <div id="banners"></div>
- <div id="check"><h3>Tonight's checklist</h3>
+ <div id="card"></div>
+ <div class="rows" id="glance"></div>
+</section>
+
+<section id="plan" hidden>
+ <h2>Full day</h2>
+ <p class="why">Tap a stop to see directions or fix it.</p>
+ <div id="cutNote"></div>
+ <details class="info pick" id="aft"><summary id="aftSum"></summary><div id="decide"></div></details>
+ <ol class="tl" id="tl"></ol>
+</section>
+
+<section id="trains" hidden>
+ <h2>Trains</h2>
+ <p class="why">Tap the train you want. The day adjusts around it.</p>
+ <h3 class="sec">Going home</h3>
+ <p class="why">New York Penn to Aberdeen-Matawan</p>
+ <div id="trHome"></div>
+ <h3 class="sec">Going in</h3>
+ <p class="why">Aberdeen-Matawan to New York Penn</p>
+ <div id="trIn"></div>
+ <p class="why" style="margin-top:14px">Any train toward Long Branch or Bay Head stops at Aberdeen-Matawan. The track is posted about 10 min before. These times come from an unofficial timetable, so confirm in the NJ Transit app.</p>
+</section>
+
+<section id="info" hidden>
+ <h2>Info</h2>
+ <h3 class="sec">Checklist</h3>
+ <div id="check">
   <label><input type="checkbox" id="k1"> Top of the Rock tickets, 8:45 PM</label>
   <label><input type="checkbox" id="k2"> NJ Transit tickets, there and back</label>
   <label><input type="checkbox" id="k3"> Camera batteries charged, spares packed</label>
@@ -167,44 +187,7 @@ nav.tabs a.on i{background:var(--warn)}
   <label><input type="checkbox" id="k6"> A tap-to-pay card or phone for each person</label>
   <label><input type="checkbox" id="k7"> Gloves, hat, comfortable shoes</label>
  </div>
- <div id="card"></div>
- <div class="next" id="next"></div>
- <div class="near" aria-label="Find near me">
-  <a class="btn sm" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=public+restroom+near+me">Restroom</a>
-  <a class="btn sm" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=coffee+near+me">Coffee</a>
-  <a class="btn sm" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=quick+food+near+me">Food</a>
-  <a class="btn sm" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=pharmacy+near+me">Pharmacy</a>
- </div>
- <button class="btn wide" id="tell" type="button">Text our status</button>
-</section>
-
-<section id="plan">
- <h2>Whole day</h2>
- <p class="why">Times update every time you mark a stop done. Tap any stop for directions, maps and to fix a time.</p>
- <div id="decide"></div>
- <ol class="tl" id="tl"></ol>
-</section>
-
-<section id="trains">
- <h2>Trains home: NY Penn → Aberdeen-Matawan</h2>
- <p class="why">NJ Transit, North Jersey Coast Line. Any train toward Long Branch or Bay Head stops at Aberdeen-Matawan, no change needed. Be in the NJ Transit concourse 10 min early: the track is posted about 10 min before departure. Tap a train to make it your target; the plan shortens stops to make it.</p>
- <div id="trainTbl"></div>
- <p class="why">Weekend times from an unofficial timetable. NJ Transit says Dec 26 is a regular weekend schedule, but confirm in its app.</p>
-</section>
-
-<section id="setup">
- <h2>Setup</h2>
- <div class="set">
-  <label for="sAm">Morning train from Aberdeen-Matawan<select id="sAm"></select></label>
-  <label class="tog" for="sAuto"><input type="checkbox" id="sAuto"> Shorten stops automatically to make the target train</label>
-  <label class="tog" for="sPractice"><input type="checkbox" id="sPractice"> Practice mode: use today's clock as if it were the trip day</label>
-  <button class="btn" id="reset" type="button">Reset all done times</button>
- </div>
- <p class="why" style="margin-top:10px">Everything is saved on this phone only. One person should run the plan for the group.</p>
-</section>
-
-<section id="info">
- <h2>Good to know</h2>
+ <h3 class="sec">Good to know</h3>
  <details class="info"><summary>Saturday's weather</summary><ul>
   <li>High near 48°F, low around 41°F, wind up to 14 mph. Colder on the bridge and by the water.</li>
   <li>Clouds increase through the day, so sunset may be cloudy.</li></ul></details>
@@ -216,14 +199,23 @@ nav.tabs a.on i{background:var(--warn)}
   <li>Restrooms: Empire Stores in DUMBO, Brookfield Place, Rockefeller Center and Penn Station.</li>
   <li>Stay on the bridge walkway all the way to Canal St. One of your avoid areas is right below it.</li>
   <li>In Times Square, watch for pickpockets and "free" CDs.</li></ul></details>
- <p class="foot">Built from your map pins. Walking times assume about 2.7 mph for a group, plus photo time. Version: Dec 25, night before.</p>
+ <h3 class="sec">Settings</h3>
+ <div class="set">
+  <label for="sMap">Open maps in<select id="sMap"><option value="g">Google Maps</option><option value="a">Apple Maps</option></select></label>
+  <label class="tog" for="sAuto"><input type="checkbox" id="sAuto"> Shorten stops for me when we're running late</label>
+  <label class="tog" for="sPractice"><input type="checkbox" id="sPractice"> Practice with today's clock</label>
+  <button class="btn" id="reset" type="button">Start the day over</button>
+ </div>
+ <p class="foot">Saved on this phone only, so one person should run the plan. Walking times assume about 2.7 mph, plus photo time.</p>
 </section>
 </main>
 
 <div id="ov" role="dialog" aria-modal="true" aria-labelledby="ovT" hidden><div id="ovBody"></div><div id="ovFoot"><div id="ovMap"></div><button class="btn" id="ovOk" type="button">Got it</button><button id="ovUndo" type="button">Undo</button></div></div>
 
-<nav class="tabs" aria-label="Sections">
- <a href="#now" class="on"><i></i>Now</a><a href="#plan"><i></i>Day</a><a href="#trains"><i></i>Trains</a><a href="#setup"><i></i>Setup</a><a href="#info"><i></i>Info</a>
+<dialog id="sheet" aria-labelledby="shT"><div id="shBody"></div><button class="btn wide" id="shX" type="button">Close</button></dialog>
+
+<nav class="tabs" aria-label="Pages">
+ <button type="button" data-tab="now" class="on"><i></i>Now</button><button type="button" data-tab="plan"><i></i>Day</button><button type="button" data-tab="trains"><i></i>Trains</button><button type="button" data-tab="info"><i></i>Info</button>
 </nav>
 
 <script>
@@ -272,12 +264,12 @@ const EAT={id:'eatbf',n:'Eat: Brookfield Place',c:'lm',ll:'40.71278,-74.01588',g
 const TRI=dwell=>({id:'tri',n:'Tribeca',c:'lm',ll:'40.71627,-74.00863',go:16,dwell,min:7,
  st:['Go back to Mott St and walk down to Worth St.','Turn right on Worth St and stay on it for about 10 min.','Pass Columbus Park and the big courthouses.','Turn left on West Broadway. Your spot is right there.'],what:'Cast-iron and brick warehouse streets.'});
 const ROUTES={
-A:{when:'by 1:45',name:'All three',steps:[TRI(13),
+A:{when:'by 1:45',name:'Tribeca, Skybridge and Oculus',steps:[TRI(13),
  {id:'sky',n:'Staple Street Skybridge',c:'lm',ll:'40.71825,-74.00945',go:4,dwell:9,min:5,st:['Go back to Worth St and turn left.','Turn right on Hudson St.','Turn left on Jay St.','Staple St is the small alley on your right. Look up.'],what:'Frame the little bridge down the length of the alley.'},
  OC(14,['Go back to Hudson St and turn right.','Keep going straight. It turns into West Broadway.','Walk until you cross Vesey St.','The Oculus is the white building with ribs, one block ahead.']),EAT]},
-B:{when:'1:45–2:00',name:'No Skybridge',steps:[TRI(12),OC(12,['Walk down West Broadway toward the tall One World Trade tower.','Keep going until you cross Vesey St.','The Oculus is the white building with ribs, one block ahead.']),EAT]},
-C:{when:'2:00–2:20',name:'Oculus only',steps:[OC(21,['Follow Doyers St out to Bowery and turn right to Chatham Square.','Take Park Row and stay on it, past City Hall Park.','At the end, cross Broadway to the old church, St. Paul\'s Chapel.','Walk past the chapel to Church St.','The Oculus is the white building with ribs, across Church St.']),EAT]},
-D:{when:'after 2:20',name:'Skip all three',steps:[{id:'eatct',n:'Eat in Chinatown',c:'ct',ll:'40.71513,-73.99732',go:3,dwell:50,min:30,lb:'Do',st:['Follow Doyers St out to Bowery and turn left.','Turn left on Bayard St.','Pick somewhere with a short line.'],
+B:{when:'1:45–2:00',name:'Tribeca and Oculus',steps:[TRI(12),OC(12,['Walk down West Broadway toward the tall One World Trade tower.','Keep going until you cross Vesey St.','The Oculus is the white building with ribs, one block ahead.']),EAT]},
+C:{when:'2:00–2:20',name:'Only the Oculus',steps:[OC(21,['Follow Doyers St out to Bowery and turn right to Chatham Square.','Take Park Row and stay on it, past City Hall Park.','At the end, cross Broadway to the old church, St. Paul\'s Chapel.','Walk past the chapel to Church St.','The Oculus is the white building with ribs, across Church St.']),EAT]},
+D:{when:'after 2:20',name:'Skip all three, eat in Chinatown',steps:[{id:'eatct',n:'Eat in Chinatown',c:'ct',ll:'40.71513,-73.99732',go:3,dwell:50,min:30,lb:'Do',st:['Follow Doyers St out to Bowery and turn left.','Turn left on Bayard St.','Pick somewhere with a short line.'],
  what:'Fast picks: <b>Xi\'an Famous Foods</b> (45 Bayard St) or <b>Wo Hop</b> (Mott St; bring cash).'}]}
 };
 
@@ -329,7 +321,7 @@ const fromIn=v=>{const[h,m]=v.split(':').map(Number);return lateNight(h*60+m)};
 const nowMin=()=>{const d=new Date();return lateNight(d.getHours()*60+d.getMinutes())};
 const val=(v,r)=>typeof v==='function'?v(r):v;
 
-const DEF=()=>({am:'7216',auto:true,practice:false,route:'auto',target:null,done:{},skip:{},fix:{},chk:{}});
+const DEF=()=>({am:'7216',auto:true,practice:false,route:'auto',target:null,done:{},skip:{},fix:{},chk:{},map:'g'});
 let S;
 try{S=Object.assign(DEF(),JSON.parse(localStorage.getItem('nycday2')||'{}'))}catch(e){S=DEF()}
 const save=()=>{try{localStorage.setItem('nycday2',JSON.stringify(S))}catch(e){}};
@@ -410,25 +402,55 @@ const BL={A:'ac',C:'ac',E:'ac',B:'bdfm',D:'bdfm',F:'bdfm',M:'bdfm',6:'456'};
 const bul=x=>`<span class="b b-${BL[x]}" aria-label="${x} train">${x}</span>`;
 const gm=(ll,m)=>`https://www.google.com/maps/dir/?api=1&destination=${ll}&travelmode=${m}`;
 const am=(ll,m)=>`https://maps.apple.com/?daddr=${ll}&dirflg=${m==='transit'?'r':'w'}`;
-const mrow=([lab,ll,m])=>`<div class="mrow"><span>${lab}</span><a class="btn sm go" href="${gm(ll,m)}" target="_blank" rel="noopener">Google</a><a class="btn sm" href="${am(ll,m)}" target="_blank" rel="noopener">Apple</a></div>`;
+const mapUrl=([,ll,m])=>S.map==='a'?am(ll,m):gm(ll,m);
+const findUrl=q=>S.map==='a'?'https://maps.apple.com/?q='+encodeURIComponent(q):'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q+' near me');
+const EXT='target="_blank" rel="noopener"';
+const mlink=m=>`<a href="${mapUrl(m)}" ${EXT}>${m[0]}</a>`;
 const stepsOf=(s,route)=>val(s.st,route).map(x=>x.replace(/\[(\w)\]/g,(m,k)=>bul(k)));
 function mapsOf(s,route){
  const via=val(s.via,route),o=[];
  if(s.id==='penn0')return[['Find the A C E entrance',s.ll,'walking']];
  if(via)o.push(['Walk to '+via[0],via[1],'walking']);
  o.push([(s.l?'After the train: walk to ':s.c==='br'?'The photo spot: ':'Walk to ')+(s.mn||s.n),s.ll,'walking']);
- if(s.l)o.push(['Trains messed up? Other ways',s.ll,'transit']);
+ if(s.l)o.push(['Subway problems? See other ways',s.ll,'transit']);
  return o;
 }
 const legLine=(s,route)=>{const g=val(s.go,route);return s.id==='aber'?'Start here':s.id==='penn0'?`Train · ${AM[S.am][1]-AM[S.am][0]} min`:(s.l?s.l.map(bul).join('')+' Subway':'Walk')+` · ~${g} min`};
-const legHTML=(row,route)=>`<div class="leg">${legLine(row.s,route)}</div><ol class="st">${stepsOf(row.s,route).map(x=>`<li>${x}</li>`).join('')}</ol><div class="maps">${mapsOf(row.s,route).map(mrow).join('')}</div>`;
-let pv=null;
-function actsHTML(row,main){
+const legHTML=(row,route)=>`<div class="leg">${legLine(row.s,route)}</div><ol class="st">${stepsOf(row.s,route).map(x=>`<li>${x}</li>`).join('')}</ol><div class="maplinks">${mapsOf(row.s,route).map(mlink).join('')}</div>`;
+const timeRow=row=>`<div class="at"><input type="time" data-tin="${row.s.id}" aria-label="Time you left" value="${toIn(Math.min(nowMin(),row.pl||row.leave))}"><button class="btn" data-at="${row.s.id}" type="button">Save</button></div>`;
+// Day page: only fixes live here
+function fixHTML(row){
  const s=row.s;if(s.end)return'';
- if(row.state==='done'||row.state==='skip')return`<div class="acts"><button class="btn full" data-undo="${s.id}" type="button">${row.state==='done'?'Undo: finished '+fm(row.leave):'Undo skip'}</button></div>`;
- const more=main&&!s.keep?(pv===s.id?`<div class="full pv"><p><b>Stay 10 more min?</b> ${costOf(row)}</p><div class="two"><button class="btn" data-ten="yes" type="button">Yes, stay</button><button class="btn" data-ten="no" type="button">No</button></div></div>`:`<button class="btn sm" data-ten="ask" type="button">+10 min here</button>`):'';
- const skip=s.keep?'':`<button class="btn sm${more&&pv!==s.id?'':' full'}" data-skip="${s.id}" type="button">Skip this stop</button>`;
- return`<div class="acts"><button class="btn pri full" data-done="${s.id}" type="button">${s.btn||'Done now'}</button>${more}${skip}<div class="at full"><input type="time" class="tin" data-tin="${s.id}" aria-label="Finished at" value="${toIn(Math.min(nowMin(),row.pl||row.leave))}"><button class="btn" data-at="${s.id}" type="button">Done at this time</button></div></div>`;
+ if(row.state==='done'||row.state==='skip')return`<button class="btn wide" data-undo="${s.id}" type="button">${row.state==='done'?'Undo: left at '+fm(row.leave):'Put this stop back'}</button>`;
+ return`${row.state==='next'?'':`<p class="why" style="margin:10px 0 4px">Already left? Set the time:</p>${timeRow(row)}`}${s.keep?'':`<button class="btn wide" data-skip="${s.id}" type="button">Skip this stop</button>`}`;
+}
+// Options sheet: everything secondary about the current stop
+const sheet=document.getElementById('sheet');
+let ask='';
+function drawSheet(){
+ const r=plan(),row=r.rows.find(x=>x.state==='cur'),s=row.s;
+ let h=`<h2 id="shT">Options</h2>`;
+ if(!s.end){
+  h+=`<h3 class="sec">${s.n}</h3>`;
+  if(s.id==='aber')h+=`<button class="row" data-go="trains" type="button"><span>Missed the train?<small>Pick a later one</small></span></button>`;
+  if(!s.keep)h+=ask==='ten'?`<div class="pv"><p><b>Stay 10 more minutes?</b><br>${costOf(row)}</p><div class="two"><button class="btn pri" data-ten="yes" type="button">Yes, stay</button><button class="btn" data-ask="" type="button">No</button></div></div>`:`<button class="row" data-ask="ten" type="button"><span>Stay 10 more minutes<small>See what it costs first</small></span></button>`;
+  h+=ask==='time'?`<div class="pv"><p><b>What time did you leave?</b></p>${timeRow(row)}</div>`:`<button class="row" data-ask="time" type="button"><span>We already left<small>Forgot to tap Done? Set the time</small></span></button>`;
+  if(!s.keep)h+=`<button class="row" data-skip="${s.id}" type="button"><span>Skip this stop<small>Go straight to the next one</small></span></button>`;
+ }
+ h+=`<h3 class="sec">Find nearby</h3><div class="near">${[['Restroom','public restroom'],['Coffee','coffee'],['Food','quick food'],['Pharmacy','pharmacy']].map(([a,q])=>`<a class="btn" href="${findUrl(q)}" ${EXT}>${a}</a>`).join('')}</div>`;
+ h+=`<h3 class="sec">Tell someone</h3><button class="row" data-tell="1" type="button"><span>Text our status<small>Where we are and our train home</small></span></button>`;
+ document.getElementById('shBody').innerHTML=h;
+}
+const openSheet=()=>{ask='';drawSheet();sheet.showModal();sheet.scrollTop=0};
+const closeSheet=()=>{if(sheet.open)sheet.close()};
+document.getElementById('shX').addEventListener('click',closeSheet);
+sheet.addEventListener('click',e=>{if(e.target===sheet)closeSheet()});
+function showTab(id){
+ document.querySelectorAll('main>section').forEach(x=>x.hidden=x.id!==id);
+ document.querySelectorAll('nav.tabs button').forEach(b=>{const on=b.dataset.tab===id;b.classList.toggle('on',on);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
+ window.scrollTo(0,0);
+ // later in the day, open the list at the current stop instead of the finished ones
+ const li=document.querySelector('#tl>li.cur');if(id==='plan'&&li&&Object.keys(S.done).length>2)li.scrollIntoView({block:'center',behavior:'instant'});
 }
 // what 10 more minutes at the current stop would cost
 const tenAt=row=>Math.max(row.pl,isLive()?nowMin():0)+10;
@@ -470,63 +492,70 @@ function render(){
  else{chip.textContent='On time';chip.className='chip ok'}
 
  const c=r.catch;
- document.getElementById('status').innerHTML=`<div><small>Back at Penn</small><div class="big">${fm(r.penn)}</div></div><div class="r"><small>Train home</small><div class="big">${c?fm(c[1]):'none'}</div></div><small>${c?Math.round(c[1]-r.penn)+' min spare':''}</small><small class="r">${c?`#${c[0]}, arrives ${fm(c[2])}`:'No train left tonight'}</small>`;
  let b='';
  if(!r.fits)b+=`<div class="banner bad">${cur&&cur.s.end&&now>=r.tg[1]?`The <b>${fm(r.tg[1])}</b> has left. Next train: <b>${c?fm(c[1]):'none'}</b>.`:`You'd miss the <b>${fm(r.tg[1])}</b>. Next: <b>${c?fm(c[1]):'none'}</b>. Skip a stop to catch it.`}</div>`;
  const torR=rows.find(x=>x.s.id==='tor');
- if(torR&&torR.state!=='done'&&torR.state!=='skip'&&torR.arr>torR.s.slot+5)b+=`<div class="banner bad">You'll reach Top of the Rock at ${fm(torR.arr)}, ${Math.round(torR.arr-torR.s.slot)} min after your ${fm(torR.s.slot)} slot. Skip a Midtown stop to get there on time.</div>`;
+ if(torR&&torR.state!=='done'&&torR.state!=='skip'&&torR.arr>torR.s.slot+5)b+=`<div class="banner bad">You'll reach Top of the Rock at ${fm(torR.arr)}, ${Math.round(torR.arr-torR.s.slot)} min after your ${fm(torR.s.slot)} slot. ${torR===cur?'Go straight there and ask staff about late entry.':'Skip a Midtown stop to get there on time.'}</div>`;
  rows.forEach(x=>{if(x.shut&&(x.state==='next'||x.state==='cur'))b+=`<div class="banner bad">${x.shut}</div>`});
  const cutRows=rows.filter(x=>x.cut);
- if(cutRows.length)b+=`<div class="banner">Shortened to stay on time: ${cutRows.map(x=>`${x.s.n} ${x.s.dwell}→${Math.round(x.d)} min`).join(', ')}.</div>`;
- if(!r.live)b+=`<div class="banner">Showing the plan for ${DAY.lab}. ${S.trial?'You\'re trying it out. Your taps clear themselves on Saturday morning.':'Tap around all you like tonight. The live clock starts in the morning.'}</div>`;
- document.getElementById('banners').innerHTML=b;
+ document.getElementById('cutNote').innerHTML=cutRows.length?`<div class="banner" style="margin-bottom:12px">Shortened to stay on time: ${cutRows.map(x=>`${x.s.n} ${x.s.dwell}→${Math.round(x.d)} min`).join(', ')}.</div>`:'';
+ // Now page: the most important warning, the rest folded away
+ const al=b.split('<div class="banner bad">').filter(Boolean).map(x=>'<div class="banner bad">'+x);
+ const wasOpen=!!document.querySelector('#banners details[open]');
+ let bn=al.length?al[0]:'';
+ if(al.length>1)bn+=`<details class="info"${wasOpen?' open':''}><summary>${al.length-1} more warning${al.length>2?'s':''}</summary>${al.slice(1).join('')}</details>`;
+ if(!r.live)bn+=`<p class="why" style="margin:0">${S.trial?'Trying it out. This clears itself Saturday morning.':'This is Saturday\'s plan. Try the buttons, nothing you tap tonight counts.'}</p>`;
+ document.getElementById('banners').innerHTML=bn;
 
  if(cur){
-  const s=cur.s,pl=cur.pl||cur.leave,dl=s.deck?pl-s.deck:pl,left=Math.round(dl-now);
-  const cd=r.live&&!s.end&&s.id!=='aber'?(now<cur.arr?`<span class="cd">arrive in ${Math.round(cur.arr-now)} min</span>`:left>=0?`<span class="cd">leave in ${left} min</span>`:`<span class="cd over">${-left} min over</span>`):'';
-  const timeLine=s.id==='aber'?`<span>Be there <b>${fm(cur.arr)}</b></span><span>Train leaves <b>${fm(AM[S.am][0])}</b></span><span>Penn <b>${fm(AM[S.am][1])}</b></span>`
-   :s.end?`<span>Arrive <b>${fm(cur.arr)}</b></span>${c?`<span>Train <b>${fm(c[1])}</b> (#${c[0]})</span>`:''}`:`<span>Arrive <b>${fm(cur.arr)}</b></span><span>${s.slot?'Slot <b>'+fm(s.slot)+'</b> · ':''}${s.deck?'Leave deck by':'Leave by'} <b>${fm(dl)}</b></span>`+cd;
-  const amPick=s.id==='aber'?`<div class="blk"><h4>Missed it? Pick your train</h4><div class="two">${Object.entries(AM).map(([k,v])=>`<button class="btn sm${k===S.am?' pri':''}" data-am="${k}" aria-pressed="${k===S.am}" type="button">${fs(v[0])}</button>`).join('')}</div></div>`:'';
-  document.getElementById('card').innerHTML=`<div class="card" style="--c:var(--${s.c})"><div class="hd"><div class="lbl">${s.end?'Last stop':'Now'} · ${AREA[s.c]}</div><h2>${s.n}</h2><div class="times">${timeLine}</div></div>${actsHTML(cur,1)}${amPick}<div class="blk">${detailHTML(cur,r)}</div><div class="blk"><h4>Getting here</h4>${legHTML(cur,r.route)}<button class="btn sm wide" data-show="1" type="button">Show steps big</button></div></div>`;
-  const i=rows.indexOf(cur),nx=rows.slice(i+1).filter(x=>x.state!=='skip').slice(0,3);
-  document.getElementById('next').innerHTML=nx.map(x=>`<div><b>${fs(x.arr)}</b><span>${x.s.n}</span><em>${x.s.end?'':'leave '+fs(x.leave)}</em></div>`).join('');
+  const s=cur.s,pl=cur.pl||cur.leave,dl=s.deck?pl-s.deck:pl,left=Math.round(dl-now),going=r.live&&now<cur.arr;
+  let lbl=going?'Going to':r.live?'You\'re at':lastDone?'Next':'First',big,sm;
+  if(s.id==='aber'){lbl='Start here';big=`Train at ${fm(AM[S.am][0])}`;sm=`Be on the platform by ${fm(cur.arr)}`}
+  else if(s.end){lbl=going||!r.live?'Heading home':'You\'re at';big=c?`Train at ${fm(c[1])}`:'No trains left tonight';sm=(going||!r.live?`Get to Penn by ${fm(cur.arr)}`:c?`<em>${Math.round(c[1]-now)} min</em> until it leaves`:'')}
+  else if(going){big=`Get there ${fm(cur.arr)}`;sm=`Then leave by ${fm(dl)}`}
+  else{big=`Leave by ${fm(dl)}`;sm=!r.live?`Arrive ${fm(cur.arr)}`:left>=0?`<em>${left} min</em> left here`:`<em class="over">${-left} min over</em>`}
+  if(s.slot&&now<s.slot)sm+=` · your ticket is for ${fm(s.slot)}`;
+  document.getElementById('card').innerHTML=`<div class="card" style="--c:var(--${s.c})"><div class="hd"><div class="lbl">${lbl}</div><h2>${s.n}</h2><div class="when"><strong>${big}</strong>${sm}</div></div><div class="acts">${s.end?'':`<button class="btn pri full" data-done="${s.id}" type="button">${s.btn||'Done here'}</button>`}<button class="btn" data-show="1" type="button">${going||!r.live?'How to get there':'How to get here'}</button><button class="btn" data-opt="1" type="button">Options</button></div>${s.end?'':`<div class="blk">${detailHTML(cur,r)}</div>`}</div>`;
+  const nx=rows.slice(rows.indexOf(cur)+1).find(x=>x.state!=='skip'),n=Object.values(S.chk).filter(Boolean).length;
+  document.getElementById('glance').innerHTML=(nx?`<button class="row" data-go="plan" type="button"><span><small>After this</small>${nx.s.n}</span><b>${fm(nx.arr)}</b></button>`:'')
+   +(s.end?'':`<button class="row" data-go="trains" type="button"><span><small>Train home</small>${c?Math.round(c[1]-r.penn)+' min to spare':'None left tonight'}</span><b>${c?fm(c[1]):''}</b></button>`)
+   +(S.done.aber==null&&s.id==='aber'||!r.live?`<button class="row" data-go="info" type="button"><span><small>Before you go</small>Checklist</span><b>${n} of 7</b></button>`:'');
  }
 
- const ck=document.getElementById('check');ck.hidden=S.done.aber!=null||S.done.penn0!=null;ck.style.order=r.live?6:1;
  const dt=rows.find(x=>x.s.id==='doy1');
- document.getElementById('decide').innerHTML=`<h3>Afternoon option</h3><div class="routes">${['auto','A','B','C','D'].map(k=>`<button type="button" data-route="${k}" aria-pressed="${S.route===k}"><b>${k==='auto'?'Auto':k}</b>${k==='auto'?'by clock':ROUTES[k].when}</button>`).join('')}</div><p class="why">${S.route==='auto'?`Auto picks <b>${r.route}: ${ROUTES[r.route].name}</b> because you ${S.done.doy1!=null?'finished':'should finish'} Doyers St at ${fm(dt.leave)}.`:`Fixed to <b>${r.route}: ${ROUTES[r.route].name}</b>.`} Skip order: Skybridge, then Tribeca, then the Oculus.</p>`;
+ document.getElementById('aftSum').textContent='Afternoon: '+ROUTES[r.route].name;
+ document.getElementById('decide').innerHTML=['auto','A','B','C','D'].map(k=>`<button class="row" type="button" data-route="${k}" aria-pressed="${S.route===k}"><span>${k==='auto'?'Pick for me':ROUTES[k].name}<small>${k==='auto'?`Goes by when you leave Doyers St (${S.done.doy1!=null?'you left':'planned'} ${fm(dt.leave)})`:'Best if you leave Doyers St '+ROUTES[k].when}</small></span></button>`).join('');
 
  const open=new Set([...document.querySelectorAll('ol.tl details[open]')].map(d=>d.dataset.id));
  document.getElementById('tl').innerHTML=rows.map(x=>{
   const s=x.s,ph=s.ph?`<li class="phase" style="border:0">${s.ph}</li>`:'';
   const right=x.state==='done'?'done '+fs(x.leave):x.state==='skip'?'skipped':x.state==='pass'?'passed':s.end?'':'leave '+fs(s.deck?x.pl-s.deck:x.pl);
-  return ph+`<li class="${x.state==='pass'?'done':x.state}" style="--c:var(--${s.c})"><details data-id="${s.id}"${open.has(s.id)?' open':''}><summary><b>${fs(x.arr)}</b><span>${s.n}${x.cut?' ✂':''}</span><em>${right}</em></summary><div class="in">${legHTML(x,r.route)}${detailHTML(x,r)}${actsHTML(x)}</div></details></li>`;
+  return ph+`<li class="${x.state==='pass'?'done':x.state}" style="--c:var(--${s.c})"><details data-id="${s.id}"${open.has(s.id)?' open':''}><summary><b>${fs(x.arr)}</b><span>${s.n}${x.cut?' ✂':''}</span><em>${right}</em></summary><div class="in">${legHTML(x,r.route)}${detailHTML(x,r)}${fixHTML(x)}</div></details></li>`;
  }).join('');
 
- const tl=TR;
- document.getElementById('trainTbl').innerHTML=`<table><thead><tr><th>Leaves Penn</th><th>Arrives Aberdeen</th><th>Train</th><th></th></tr></thead><tbody>${tl.map(t=>{const ok=t[1]-BUF>=r.penn,tg=t[0]===r.tg[0];return`<tr class="${tg?'tg':''} ${ok?'':'no'}" data-train="${t[0]}" style="cursor:pointer"><td class="n">${fm(t[1])}</td><td class="n">${fm(t[2])}</td><td class="n">#${t[0]}</td><td>${tg?'<span class="tag t">Target</span> ':''}${c&&t[0]===c[0]?'<span class="tag">You make this</span>':''}${t===tl[tl.length-1]?' Last train':''}</td></tr>`}).join('')}</tbody></table>`;
+ document.getElementById('trHome').innerHTML=TR.map((t,i)=>{const ok=t[1]-BUF>=r.penn||t===c,tg=t[0]===r.tg[0];return`<button class="row${ok?'':' no'}" data-train="${t[0]}" aria-pressed="${tg}" type="button"><span>${fm(t[1])}<small>Arrives ${fm(t[2])}${i===TR.length-1?' · last train':''}${!ok?' · too early for this plan':t===c&&!tg?' · you\'d make this one':''}</small></span></button>`}).join('');
+ document.getElementById('trIn').innerHTML=Object.entries(AM).map(([k,v])=>`<button class="row" data-am="${k}" aria-pressed="${k===S.am}" type="button"><span>${fm(v[0])}<small>Arrives ${fm(v[1])}</small></span></button>`).join('');
 }
 
-const sel=document.getElementById('sAm');
-sel.innerHTML=Object.entries(AM).map(([k,v])=>`<option value="${k}">${fm(v[0])}, gets to Penn ${fm(v[1])}</option>`).join('');
-function syncSet(){const sel=document.getElementById('sAm');sel.value=S.am;document.getElementById('sAuto').checked=S.auto;document.getElementById('sPractice').checked=S.practice};
+function syncSet(){document.getElementById('sMap').value=S.map;document.getElementById('sAuto').checked=S.auto;document.getElementById('sPractice').checked=S.practice}
 syncSet();
-sel.addEventListener('change',()=>{S.am=sel.value;save();render()});
-document.querySelectorAll('#check input').forEach(i=>{i.checked=!!S.chk[i.id];i.addEventListener('change',()=>{S.chk[i.id]=i.checked;save()})});
+document.getElementById('sMap').addEventListener('change',e=>{S.map=e.target.value;save();render()});
+document.querySelectorAll('#check input').forEach(i=>{i.checked=!!S.chk[i.id];i.addEventListener('change',()=>{S.chk[i.id]=i.checked;save();render()})});
 document.getElementById('sAuto').addEventListener('change',e=>{S.auto=e.target.checked;save();render()});
 document.getElementById('sPractice').addEventListener('change',e=>{S.practice=e.target.checked;save();render()});
 const rs=document.getElementById('reset');let armed=0;
-rs.addEventListener('click',()=>{if(!armed){armed=1;rs.textContent='Tap again to erase all done times';setTimeout(()=>{armed=0;rs.textContent='Reset all done times'},4000);return}
- S.done={};S.skip={};S.fix={};S.trial=false;S.route='auto';armed=0;rs.textContent='Reset all done times';save();render()});
+rs.addEventListener('click',()=>{if(!armed){armed=1;rs.textContent='Tap again to clear everything you marked';setTimeout(()=>{armed=0;rs.textContent='Start the day over'},4000);return}
+ S.done={};S.skip={};S.fix={};S.trial=false;S.route='auto';armed=0;rs.textContent='Start the day over';save();render()});
 
 // full-screen steps, one line fading in at a time
 const ov=document.getElementById('ov');
 let back=null;
 function showSteps(undo){
+ closeSheet();showTab('now');
  const r=plan(),cur=r.rows.find(x=>x.state==='cur');if(!cur)return;
- const s=cur.s,st=stepsOf(s,r.route),m=mapsOf(s,r.route)[0];
- document.getElementById('ovBody').innerHTML=`<p class="fade" style="--i:0">Next stop</p><h2 class="fade" id="ovT" style="--i:.4">${s.n}</h2><p class="fade sub" style="--i:1">${legLine(s,r.route)} · there by ${fm(cur.arr)}</p><ol>${st.map((x,i)=>`<li class="fade" style="--i:${2+i*1.3}"><span>${x}</span></li>`).join('')}</ol>`;
- document.getElementById('ovMap').innerHTML=`<span>${m[0]}</span><div class="two"><a class="btn" href="${gm(m[1],m[2])}" target="_blank" rel="noopener">Google Maps</a><a class="btn" href="${am(m[1],m[2])}" target="_blank" rel="noopener">Apple Maps</a></div>`;
+ const s=cur.s,st=stepsOf(s,r.route),ms=mapsOf(s,r.route),m=ms[0];
+ document.getElementById('ovBody').innerHTML=`<p class="fade" style="--i:0">${undo?'Next stop':'Directions to'}</p><h2 class="fade" id="ovT" style="--i:.4">${s.n}</h2><p class="fade sub" style="--i:1">${legLine(s,r.route)} · there by ${fm(cur.arr)}</p><ol>${st.map((x,i)=>`<li class="fade" style="--i:${2+i*1.3}"><span>${x}</span></li>`).join('')}</ol>${ms.length>1?`<div id="ovMore" class="fade" style="--i:${2+st.length*1.3}">${ms.slice(1).map(mlink).join('')}</div>`:''}`;
+ document.getElementById('ovMap').innerHTML=`<span>${m[0]}</span><a class="btn" href="${mapUrl(m)}" ${EXT}>Open map</a>`;
  const u=document.getElementById('ovUndo');u.hidden=!undo;if(undo){u.dataset.undo=undo;u.textContent=S.skip[undo]?'Undo skip':'Oops, not done there yet'}
  back=document.activeElement;ov.classList.remove('all');ov.hidden=false;document.body.style.overflow='hidden';
  document.getElementById('ovBody').scrollTop=0;document.getElementById('ovOk').focus({preventScroll:true});
@@ -538,22 +567,22 @@ document.getElementById('ovBody').addEventListener('animationstart',e=>{if(e.tar
 document.getElementById('ovBody').addEventListener('click',()=>ov.classList.add('all'));
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!ov.hidden)hideSteps()});
 
-document.getElementById('tell').addEventListener('click',()=>{
+function tell(){
  const r=plan(),cur=r.rows.find(x=>x.state==='cur'),c=r.catch;
  const msg=(cur.s.end?'Heading home, going to Penn Station now.':`NYC update: ${cur.s.id==='aber'?'about to start the day':nowMin()<cur.arr?'on the way to '+cur.s.n:'at '+cur.s.n}.`)+(c?` Planning on the ${fm(c[1])} train, at Aberdeen-Matawan ${fm(c[2])}.`:'');
  if(navigator.share)navigator.share({text:msg}).catch(()=>{});else location.href='sms:?&body='+encodeURIComponent(msg);
-});
+}
 
 document.addEventListener('click',e=>{
- const t=e.target.closest('[data-done],[data-at],[data-skip],[data-undo],[data-route],[data-train],[data-am],[data-ten],[data-show]');if(!t)return;
+ const t=e.target.closest('[data-done],[data-at],[data-skip],[data-undo],[data-route],[data-train],[data-am],[data-ten],[data-show],[data-tab],[data-go],[data-opt],[data-ask],[data-tell]');if(!t)return;
  const d=t.dataset,curId=()=>plan().rows.find(x=>x.state==='cur').s.id,was=curId();
+ if(d.tab||d.go){closeSheet();showTab(d.tab||d.go);return}
  if(d.show){showSteps();return}
- if(d.ten){
-  if(d.ten==='ask')pv=was;
-  else{if(d.ten==='yes')S.fix[was]=tenAt(plan().rows.find(x=>x.s.id===was));pv=null}
-  save();render();return;
- }
- pv=null;if(!tripDay()&&(d.done!=null||d.at!=null||d.skip!=null))S.trial=true;
+ if(d.opt){openSheet();return}
+ if(d.tell){tell();return}
+ if(d.ask!=null){ask=d.ask;drawSheet();return}
+ if(d.ten){S.fix[was]=tenAt(plan().rows.find(x=>x.s.id===was));if(!tripDay())S.trial=true;save();render();closeSheet();return}
+ if(!tripDay()&&(d.done!=null||d.at!=null||d.skip!=null))S.trial=true;
  if(d.done!=null){S.done[d.done]=isLive()?nowMin():Math.round(plan().rows.find(x=>x.s.id===d.done).leave);delete S.skip[d.done]}
  else if(d.at!=null){const v=t.parentNode.querySelector('input').value;if(!v)return;S.done[d.at]=fromIn(v);delete S.skip[d.at]}
  else if(d.skip!=null){S.skip[d.skip]=true;delete S.done[d.skip]}
@@ -561,14 +590,10 @@ document.addEventListener('click',e=>{
  else if(d.route!=null)S.route=d.route;
  else if(d.train!=null)S.target=d.train;
  else if(d.am!=null){S.am=d.am;syncSet()}
- save();render();
+ save();render();closeSheet();
  if((d.done!=null||d.at!=null||d.skip!=null)&&curId()!==was)showSteps(was);
  if(t.id==='ovUndo')hideSteps();
 });
-
-const tabs=[...document.querySelectorAll('nav.tabs a')];
-const secObs=new IntersectionObserver(es=>{es.forEach(en=>{if(en.isIntersecting)tabs.forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+en.target.id))})},{rootMargin:'-45% 0px -50% 0px'});
-document.querySelectorAll('main section').forEach(s=>secObs.observe(s));
 
 render();
 const timer=setInterval(()=>{const a=document.activeElement;if(a&&(a.tagName==='INPUT'||a.tagName==='SELECT'))return;render()},30000);
