@@ -137,9 +137,10 @@ h3.sec{margin:26px 0 4px}
 #ovFoot{width:100%;max-width:620px;margin:0 auto;padding:10px 24px 10px;border-top:1px solid #333;display:grid;gap:10px}
 .notice{margin-top:14px;border:2px solid var(--warn);border-radius:12px;padding:12px 14px;font-size:15px}
 .notice p{margin:4px 0 0}.notice .b,.planb .b{width:20px;height:20px;font-size:12px;vertical-align:middle;margin:0 1px}
+ol small{display:block;font-size:.8em;font-weight:500;line-height:1.35;opacity:.75;margin-top:3px}ol small b{font-weight:700}.planb ul,#guide ul{padding-left:18px;margin:6px 0 10px}.planb li,#guide li{margin:6px 0}
 #ovNote .notice{margin:14px 0 0;color:#fff;padding:0 14px}#ovNote .notice[open]{padding-bottom:12px}#ovNote summary{min-height:44px;display:flex;align-items:center;justify-content:space-between;font-weight:700;cursor:pointer;list-style:none}#ovNote summary::-webkit-details-marker{display:none}#ovNote summary::after{content:'Read';font-weight:500;text-decoration:underline;text-underline-offset:3px;color:#bdbdbd}#ovNote [open] summary::after{content:'Hide'}
 .planb summary{min-height:44px;display:flex;align-items:center;font-weight:600;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
-.planb p{margin:0 0 6px}#ovMore .planb{color:#ddd}
+.planb p{margin:0 0 6px}#ovMore .planb{color:#ddd}#ovBody .planb li{font-size:16px;border:0;padding:0;line-height:1.4}
 .row.still{cursor:default}
 #ovLinks{display:flex;justify-content:space-between;gap:12px;margin:-4px 0 -6px}
 #ovUndo,#ovMap a{background:none;border:0;padding:0;color:#bdbdbd;font:500 15px Inter,sans-serif;text-decoration:underline;text-underline-offset:3px;min-height:44px;display:inline-flex;align-items:center;cursor:pointer}
@@ -153,7 +154,7 @@ h3.sec{margin:26px 0 4px}
 #ovMore{margin-top:22px}#ovMore a{display:block;padding:10px 0;color:#bdbdbd;text-underline-offset:3px}
 #ov .btn{background:#111;color:#fff;border-color:#666}
 #ov #ovOk{background:#fff;color:#111;border-color:#fff}
-#ovX{position:absolute;right:12px;top:calc(8px + env(safe-area-inset-top,0px));z-index:1;min-height:44px;padding:0 12px;background:none;border:0;color:#bdbdbd;font:600 15px Inter,sans-serif;cursor:pointer}
+#ovX{position:absolute;right:12px;top:calc(8px + env(safe-area-inset-top,0px));z-index:1;min-height:44px;padding:0 12px;background:#111;border-radius:8px;border:0;color:#bdbdbd;font:600 15px Inter,sans-serif;cursor:pointer}
 .fade{animation:fadeUp .7s ease-out calc(var(--i)*.75s) both}
 #ov.all .fade{animation:none}
 @keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
@@ -205,6 +206,7 @@ h3.sec{margin:26px 0 4px}
   <label><input type="checkbox" id="k7"> Gloves, hat, comfortable shoes</label>
  </div>
  <h3 class="sec">Good to know</h3>
+ <details class="info"><summary>How the subway works</summary><div id="guide"></div></details>
  <details class="info"><summary>Saturday's weather</summary><ul>
   <li>About 39°F when you leave home, 44°F by 1 PM and 47°F all evening. Wind around 14 mph, colder on the bridge.</li>
   <li>Sunny until early afternoon, mostly cloudy by about 4 PM. Rain chance is 1% or less.</li>
@@ -258,10 +260,10 @@ const R1=[
 {id:'aber',ph:'Train in',n:'Aberdeen-Matawan station',c:'nj',ll:'40.4201,-74.2238',go:0,at:()=>AM[S.am][0]-11,dwell:11,min:11,keep:1,btn:'We\'re on the train',hint:'Tap when you sit down',lb:'Do',
  st:['Be on the platform by 8:15.','Have everyone\'s tickets ready in the NJ Transit app.','Take the train toward New York Penn Station.'],what:'Get on the train to New York.',x:'The next train is an hour later, and taking it would cost you the Oculus.'},
 {id:'penn0',n:'Penn Station → A train',c:'mt',ll:'40.7523,-73.9932',go:0,at:()=>AM[S.am][1],dwell:15,min:10,keep:1,btn:'We\'re at the platform',hint:'Tap when you\'re waiting for the A train',lb:'Do',
- st:['Stay on to the last stop: New York Penn Station.','Go up from the platform to the main hall.','Follow the signs for the 8 Av subway, [A] [C] [E].','Everyone taps in with their own card or phone.','Go to the Downtown &amp; Brooklyn platform.'],
+ st:['Stay on to the last stop: <b>New York</b> Penn Station.<small>Newark Penn Station comes first. Don\'t get off there.</small>','Go up from the platform to the main hall.','Follow the signs with the blue circles [A] [C] [E]. That\'s the subway.','Tap a card or phone at the gate to go in. Each person taps their own.<small>$3 a ride. No ticket needed.</small>','Follow the signs for the [A], <b>Downtown &amp; Brooklyn</b>.<small>The A normally uses the middle platform. The C and E use a different one.</small>'],
  what:'Get to the platform for the A train.'},
-{id:'pier1a',ph:'Round 1: Brooklyn in daylight',n:'Old Pier 1',c:'bk',ll:'40.70084,-73.99686',go:35,dwell:30,min:15,l:['A','C'],alt:'Take the downtown [2] or [3] from the 7 Av side of Penn. Get off at Clark St, the first stop in Brooklyn, then follow the map to Old Pier 1.',
- st:['Take the [A] toward Brooklyn. The [C] works too, just slower. Not the E.','Get off at High St, the first stop in Brooklyn. About 15 min.','Leave by the Cadman Plaza West exit.','Walk downhill toward the water. The street becomes Old Fulton St.','At the water, turn left into Brooklyn Bridge Park, Pier 1.'],
+{id:'pier1a',ph:'Round 1: Brooklyn in daylight',n:'Old Pier 1',c:'bk',ll:'40.70084,-73.99686',go:35,dwell:30,min:15,l:['A','C'],ride:['A'],dir:/(Queens|Brooklyn)-bound|downtown/i,alt:'Go to the other subway at Penn Station, the red circles [2] [3] on the 7th Ave side. Take either one from the <b>Downtown &amp; Brooklyn</b> platform. Ride 6 stops to Clark St, then follow the map to Old Pier 1.',
+ st:['Get on the [A] train. The sign over the track should say <b>Downtown &amp; Brooklyn</b>.<small>The front of the train says Far Rockaway or Lefferts Blvd. Both are right.</small>','Ride 6 stops, about 15 min. Get off at <b>High St</b>.<small>14 St, W 4 St, Canal St, Chambers St, Fulton St, <b>High St</b></small>','Follow the exit signs for Cadman Plaza West.','Walk downhill toward the water. The street becomes Old Fulton St.','At the water, turn left into Brooklyn Bridge Park, Pier 1.'],
  what:'Old pilings with Lower Manhattan and the Brooklyn Bridge. The big stone steps nearby give a raised angle.'},
 {id:'pebble1',n:'Pebble Beach',c:'bk',ll:'40.70438,-73.99046',go:13,dwell:22,min:10,
  st:['Walk back along the water, with the skyline on your left.','Pass under the Brooklyn Bridge.','Follow Water St past the old brick warehouses.','Turn left into Main Street Park. The beach is at the water.'],
@@ -291,10 +293,10 @@ D:{when:'after 2:20',name:'Skip the Oculus',steps:[LUNCH({id:'eatct',c:'ct',ll:'
 };
 
 const R2=[
-{id:'pier1b',ph:'Round 2: sunset and night',n:'Old Pier 1: sunset',mn:'Old Pier 1',c:'bk',ll:'40.70084,-73.99686',go:r=>r==='D'?38:30,dwell:25,min:10,l:['A','C'],alt:r=>`Take the Brooklyn-bound [2] or [3] ${r==='D'?'from Park Place, connected to Chambers St station':'from the same Fulton St station'}. Get off at Clark St, then follow the map to Old Pier 1.`,
- via:r=>r==='D'?['Chambers St station (A C)','40.71476,-74.0079']:['Fulton St station (A C)','40.7102,-74.0076'],
- st:r=>r==='D'?['Walk down Mott St to Worth St and turn right.','Turn left on Church St and walk to Chambers St station.','Take the [A] or [C] toward Brooklyn.','Get off at High St, 2 stops.','Same walk as this morning: downhill on Old Fulton St, then left at the water.']
-  :['Walk to Fulton St station.','Follow the signs for the [A] [C].','Take the [A] or [C] toward Brooklyn.','Get off at High St, 1 stop.','Same walk as this morning: downhill on Old Fulton St, then left at the water.'],
+{id:'pier1b',ph:'Round 2: sunset and night',n:'Old Pier 1: sunset',mn:'Old Pier 1',c:'bk',ll:'40.70084,-73.99686',go:r=>r==='D'?38:30,dwell:25,min:10,l:['A','C'],dir:/(Queens|Brooklyn)-bound|downtown/i,alt:r=>`Follow the signs for the red circles [2] [3] ${r==='D'?'to Park Place, connected to Chambers St station':'in the same Fulton St station'}. Take either one toward <b>Brooklyn</b>. Ride ${r==='D'?3:2} stops to Clark St, then follow the map to Old Pier 1.`,
+ via:r=>r==='D'?['Chambers St station (A and C trains)','40.71476,-74.0079']:['Fulton St station (A and C trains)','40.7102,-74.0076'],
+ st:r=>r==='D'?['Walk down Mott St to Worth St and turn right.','Turn left on Church St and walk to Chambers St station.','Go in where you see the blue circles [A] [C], and tap to pay.','Get on the [A] or [C], whichever comes first. The sign over the track should say <b>Brooklyn</b>.<small>The front of the train says Far Rockaway, Lefferts Blvd or Euclid Av. All are right.</small>','Ride 2 stops. Get off at <b>High St</b>.<small>Fulton St, <b>High St</b></small>','Same walk as this morning: downhill on Old Fulton St, then left at the water.']
+  :['Walk to Fulton St station and tap to pay.','Follow the signs with the blue circles [A] [C].','Get on the [A] or [C], whichever comes first. The sign over the track should say <b>Brooklyn</b>.<small>The front of the train says Far Rockaway, Lefferts Blvd or Euclid Av. All are right.</small>','Ride 1 stop. Get off at <b>High St</b>.','Same walk as this morning: downhill on Old Fulton St, then left at the water.'],
  what:()=>`Sunset is at ${fm(DAY.sun)}, to the left of the skyline. Stay a few minutes after for the afterglow.`,leaveAt:()=>DAY.sun+6},
 {id:'pebble2',n:'Pebble Beach: blue hour',mn:'Pebble Beach',c:'bk',ll:'40.70438,-73.99046',go:12,dwell:13,min:8,st:['Same walk as this morning, with the water on your left.','Pass under the Brooklyn Bridge and follow Water St.','Turn left into Main Street Park.'],
  what:'Lit bridges against a deep-blue sky. This only lasts about 20 minutes.',x:'Dark on the rocks. Use a phone light.'},
@@ -305,11 +307,11 @@ const R2=[
 {id:'ctn',ph:'Chinatown at night',n:'Chinatown at night',mn:'Doyers St',c:'ct',ll:'40.71435,-73.99794',go:12,dwell:35,min:20,
  st:['Stay on the walkway to the end, at Canal St and Bowery.','Turn left and walk down Bowery for about 4 min.','Turn right on Doyers St.'],
  what:'Neon. Start on Doyers, then Pell, then walk up Mott to Canal St. Grab food here, there\'s no dinner stop later.',x:'Finish at Mott St and Canal St. The next steps start there.'},
-{id:'gu',ph:'SoHo and Midtown',n:'GU',c:'sh',ll:'40.72448,-73.99739',go:17,dwell:25,min:15,l:['6'],alt:'Walk it. Go up Lafayette St to Prince St, about 12 min.',lb:'Do',close:H(20,0),via:['Canal St station, uptown 6','40.71828,-74.00011'],
- st:['From Mott St, turn left on Canal St and walk 4 blocks to Lafayette St.','Take the Uptown [6].','Get off at Spring St, 1 stop.','Walk up Lafayette St to Prince St and turn left.','Turn right on Broadway. GU is at number 578.'],
+{id:'gu',ph:'SoHo and Midtown',n:'GU',c:'sh',ll:'40.72448,-73.99739',go:17,dwell:25,min:15,l:['6'],alt:'Walk it. Go up Lafayette St to Prince St, about 12 min.',dir:/Bronx-bound|uptown/i,lb:'Do',close:H(20,0),via:['Canal St station (6 train)','40.71828,-74.00011'],
+ st:['From Mott St, turn left on Canal St and walk 4 blocks to Lafayette St.','Find the Canal St station entrance with the green circle [6] and the word <b>Uptown</b>. Tap to pay.<small>If the sign says Downtown only, use another entrance.</small>','Get on the [6] train.<small>The front of the train says Pelham Bay Park.</small>','Ride 1 stop. Get off at <b>Spring St</b>.','Walk up Lafayette St to Prince St and turn left.','Turn right on Broadway. GU is at number 578.'],
  what:'Shopping. Lines can run 10+ min, so know what you want.'},
-{id:'tsq',n:'Times Square',c:'mt',ll:'40.75900,-73.98510',go:20,dwell:10,min:5,l:['D','F'],alt:'Take the uptown [6] from the same station to Grand Central, then the 42 St Shuttle to Times Square.',via:['Broadway–Lafayette St station','40.72522,-73.99663'],
- st:['Turn right out of GU and walk up Broadway to Houston St.','Go into Broadway–Lafayette St station.','Take the Uptown [D] or [F].','Get off at 42 St–Bryant Park.','Walk one block along 42nd St to Times Square.','Turn right and walk up to the red steps at 47th St.'],
+{id:'tsq',n:'Times Square',c:'mt',ll:'40.75900,-73.98510',go:20,dwell:10,min:5,l:['D','F'],dir:/(Bronx|Queens)-bound|uptown/i,alt:'In the same station, follow the signs for the green circle [6], <b>Uptown</b>. Ride 6 stops to Grand Central–42 St. Then follow the signs for the gray S, the Shuttle. It goes one stop, to Times Square.',via:['Broadway–Lafayette St station (D and F trains)','40.72522,-73.99663'],
+ st:['Turn right out of GU and walk up Broadway to Houston St.','Go into Broadway–Lafayette St station and tap to pay. Look for the orange circles [D] [F].','Go to the platform marked <b>Uptown</b>.','Get on the [D] or [F], whichever comes first.<small>The front of the D says Norwood–205 St. The F says Jamaica–179 St.</small>','Get off at <b>42 St–Bryant Park</b>. That\'s 3 stops on the D or 5 on the F.<small>The stop right before it is 34 St–Herald Sq.</small>','Walk one block along 42nd St to Times Square.','Turn right and walk up to the red steps at 47th St.'],
  what:'The view back down the square from the red steps.',x:'Keep bags zipped and in front. Costumed characters want tips.'},
 {id:'radio',n:'Radio City Music Hall',c:'mt',ll:'40.75990,-73.98059',go:8,dwell:5,min:3,st:['Take 47th St to 6th Ave.','Turn left and walk up to 50th St.','Stay on the near side of 6th Ave for the photo.'],
  what:'The marquee from across 6th Ave.',x:'The 7 PM show should let out around 8:30 and flood the sidewalk. Try to be gone by then.'},
@@ -319,8 +321,8 @@ const R2=[
 {id:'tor',n:'Top of the Rock',c:'tr',ll:'40.75904,-73.97935',go:7,dwell:75,min:55,slot:H(20,45),deck:15,out:'Tap when you\'re back down on the street',
  st:['Cross back over 5th Ave and walk along 50th St.','Pass the tree. Two minutes for a photo is fine.','The entrance is on 50th St, before 6th Ave.','Have your tickets open.'],
  what:'8:45 slot. About 15 min to get up, 45 min on the deck, then 15 min in line to come down.',x:'No regular tripods. Windy on the roof.'},
-{id:'hmart',ph:'Home',n:'H Mart',c:'mt',ll:'40.74784,-73.98744',go:18,dwell:25,min:12,l:['D','F'],alt:'Walk it. Go down 6th Ave to 32nd St, about 20 min.',lb:'Do',close:H(23,0),via:['47–50 Sts–Rockefeller Ctr station','40.7586,-73.98106'],
- st:['Walk to 6th Ave and go into 47–50 Sts–Rockefeller Ctr station.','Take the Downtown [D] or [F].','Get off at 34 St–Herald Sq, 2 stops.','Come out near 32nd St and Broadway.','Walk along 32nd St toward 5th Ave. H Mart is number 38.'],
+{id:'hmart',ph:'Home',n:'H Mart',c:'mt',ll:'40.74784,-73.98744',go:18,dwell:25,min:12,l:['D','F'],dir:/(Brooklyn|Coney Island)-bound|downtown/i,alt:'Walk it. Go down 6th Ave to 32nd St, about 20 min.',lb:'Do',close:H(23,0),via:['47–50 Sts–Rockefeller Ctr station (D and F trains)','40.7586,-73.98106'],
+ st:['Walk to 6th Ave and go into 47–50 Sts–Rockefeller Ctr station. Tap to pay.','Follow the orange circles [D] [F] to the platform marked <b>Downtown</b>.','Get on the [D] or [F], whichever comes first.<small>The front of the train says Coney Island.</small>','Ride 2 stops. Get off at <b>34 St–Herald Sq</b>.<small>42 St–Bryant Park, <b>34 St–Herald Sq</b></small>','Come out near 32nd St and Broadway.','Walk along 32nd St toward 5th Ave. H Mart is number 38.'],
  what:'Snacks for the train.'},
 {id:'penn',n:'Penn Station: train home',mn:'Penn Station',c:'mt',ll:'40.7506,-73.9925',go:9,end:1,lb:'',
  st:['Turn left out of H Mart and walk along 32nd St.','Keep going until 7th Ave. Penn Station is right there.','Follow the signs for NJ Transit.','Watch the board. The track shows up about 10 min before.'],what:''}
@@ -430,12 +432,12 @@ const stepsOf=(s,route)=>val(s.st,route).map(bulls);
 function mapsOf(s,route){
  const via=val(s.via,route),o=[];
  if(s.lunch)return[['Find food nearby',s.ll,'food']];
- if(s.id==='penn0')return[['Find the A C E entrance',s.ll,'walking']];
+ if(s.id==='penn0')return[['Find the subway entrance (A, C, E trains)',s.ll,'walking']];
  if(via)o.push(['Walk to '+via[0],via[1],'walking']);
  o.push([(s.l?'After the train: walk to ':s.c==='br'?'The photo spot: ':'Walk to ')+(s.mn||s.n),s.ll,'walking']);
  return o;
 }
-const legLine=(s,route)=>{const g=val(s.go,route);return s.lunch?'Your pick':s.id==='aber'?'Start here':s.id==='penn0'?`Train · ${AM[S.am][1]-AM[S.am][0]} min`:(s.l?s.l.map(bul).join('')+' Subway':'Walk')+` · ~${g} min`};
+const legLine=(s,route)=>{const g=val(s.go,route);return s.lunch?'Your pick':s.id==='aber'?'Start here':s.id==='penn0'?`Train · ${AM[S.am][1]-AM[S.am][0]} min`:(s.l?(s.ride||s.l).map(bul).join(' or ')+' train':'Walk')+` · ~${g} min`};
 // live MTA notices for the lines this plan uses; silently skipped with no signal
 let mta={at:0,list:[]},mtaBusy=false;
 async function getMta(){
@@ -462,9 +464,19 @@ function noticeFor(s,route,small){
  if(!s||!s.l||Date.now()-mta.at>18e5)return'';
  const hit=s.l.map(l=>mta.list.find(x=>x.r.has(l))).filter(Boolean);if(!hit.length)return'';
  const txt=hit[0].t.length>170?hit[0].t.slice(0,167).replace(/\s\S*$/,'')+'…':hit[0].t;
- const say=`<p>${bulls(esc(txt))}</p><p><b>If it looks bad:</b> ${bulls(val(s.alt,route))}</p>`;
+ const way=s.dir&&(txt.match(s.dir)||[])[0];
+ const say=`<p>${bulls(esc(txt))}</p>${way?`<p>“${way[0].toUpperCase()+way.slice(1)}” is the direction you're going.</p>`:''}<p><b>If it looks bad:</b> ${bulls(val(s.alt,route))}</p>`;
  return small?`<details class="notice"><summary>Subway notice right now</summary>${say}</details>`:`<div class="notice"><b>Subway notice right now</b>${say}</div>`;
 }
+const GUIDE=`<ul>
+ <li>Trains are named by the letter or number in the colored circle. “The A train” is the one with an ${bul('A')} on it.</li>
+ <li><b>Uptown</b> means north. <b>Downtown</b> means south. From Manhattan, Brooklyn trains say Downtown or Brooklyn.</li>
+ <li>Different trains can share a platform. Check the letter or number on the train before you get on.</li>
+ <li>The name on the front is where the train ends, not where you're going.</li>
+ <li>Tap a card or phone at the gate. It's $3 a ride, and you don't tap to leave.</li>
+ <li>Station names are on the walls and pillars. Go by the name, because track work can change the number of stops.</li>
+ <li>On the wrong train? Get off at the next stop and follow the signs for the other direction.</li></ul>`;
+document.getElementById('guide').innerHTML=GUIDE;
 const planB=(s,route)=>s.l?`<details class="planb"><summary>Train not working?</summary><p>${bulls(val(s.alt,route))}</p><p>${mlink(['See other ways on the map',s.ll,'transit'])}</p></details>`:'';
 const legHTML=(row,route)=>`<div class="leg">${legLine(row.s,route)}</div><ol class="st">${stepsOf(row.s,route).map(x=>`<li>${x}</li>`).join('')}</ol><div class="maplinks">${mapsOf(row.s,route).map(mlink).join('')}</div>${planB(row.s,route)}`;
 // The big button always says what just happened: arrived, or leaving.
@@ -619,7 +631,7 @@ function showSteps(undo){
  const r=plan(),cur=r.rows.find(x=>x.state==='cur');if(!cur)return;
  if(cur.s.lunch){hideSteps();return} // nowhere set to walk to
  const s=cur.s,st=stepsOf(s,r.route),ms=mapsOf(s,r.route),m=ms[0];
- document.getElementById('ovBody').innerHTML=`<p class="fade" style="--i:0">${undo?'Next stop':'Going to'}</p><h2 class="fade" id="ovT" style="--i:.4">${s.n}</h2><p class="fade sub" style="--i:1">${legLine(s,r.route)} · there by ${fm(s.id==='penn0'?cur.pl:cur.arr)}</p><div id="ovRoute" class="fade" style="--i:1" hidden></div><div id="ovNote" data-id="${s.id}" class="fade" style="--i:1.4">${noticeFor(s,r.route,1)}</div><ol>${st.map((x,i)=>`<li class="fade" style="--i:${2+i*1.3}"><span>${x}</span></li>`).join('')}</ol>${ms.length>1||s.l?`<div id="ovMore" class="fade" style="--i:${2+st.length*1.3}">${ms.slice(1).map(mlink).join('')}${planB(s,r.route)}</div>`:''}`;
+ document.getElementById('ovBody').innerHTML=`<p class="fade" style="--i:0">${undo?'Next stop':'Going to'}</p><h2 class="fade" id="ovT" style="--i:.4">${s.n}</h2><p class="fade sub" style="--i:1">${legLine(s,r.route)} · there by ${fm(s.id==='penn0'?cur.pl:cur.arr)}</p><div id="ovRoute" class="fade" style="--i:1" hidden></div><div id="ovNote" data-id="${s.id}" class="fade" style="--i:1.4">${noticeFor(s,r.route,1)}</div><ol>${st.map((x,i)=>`<li class="fade" style="--i:${2+i*1.3}"><span>${x}</span></li>`).join('')}</ol>${ms.length>1||s.l||s.id==='penn0'?`<div id="ovMore" class="fade" style="--i:${2+st.length*1.3}">${ms.slice(1).map(mlink).join('')}${planB(s,r.route)}${s.l||s.id==='penn0'?`<details class="planb"><summary>How the subway works</summary>${GUIDE}</details>`:''}</div>`:''}`;
  document.getElementById('ovMap').innerHTML=`<a href="${mapUrl(m)}" ${EXT}>${S.map==='a'?'Apple':'Google'} Maps</a>`;
  document.getElementById('ovMain').innerHTML=bigBtn(cur,'ovOk');
  const u=document.getElementById('ovUndo');u.hidden=!undo;if(undo){u.dataset.undo=undo;u.textContent=S.skip[undo]?'Undo skip':'Oops, haven\'t left yet'}
@@ -631,7 +643,7 @@ function drawRoute(s,route,steps){
  const box=document.getElementById('ovRoute');
  try{
   if(!window.NYCMAP)return;
-  const txt=steps.join(' ').replace(/<[^>]+>/g,' '),streets=new Set(NYCMAP.names.filter(n=>n&&new RegExp('(^|\\W)'+n.replace(/^[WE] /,'').replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(\\W|$)').test(txt)));
+  const txt=steps.join(' ').replace(/<small>.*?<\/small>/g,' ').replace(/<[^>]+>/g,' '),streets=new Set(NYCMAP.names.filter(n=>n&&new RegExp('(^|\\W)'+n.replace(/^[WE] /,'').replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(\\W|$)').test(txt)));
   box.hidden=false;
   if(!NYCMAP.open(box,s.id==='pier1b'&&route==='D'?'pier1bD':MAPKEY[s.id]||s.id,{name:s.mn||s.n,streets,bullet:bul}))box.hidden=true;
  }catch(e){box.hidden=true}
