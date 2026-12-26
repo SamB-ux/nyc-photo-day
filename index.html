@@ -119,6 +119,8 @@ h3.sec{margin:26px 0 4px}
 .two{display:flex;gap:8px}.two>*{flex:1}
 .near{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:6px}
 #sheet{width:100%;max-width:560px;max-height:88dvh;margin:auto auto 0;padding:18px 20px calc(18px + env(safe-area-inset-bottom,0px));border:0;border-radius:18px 18px 0 0;background:var(--bg);color:var(--ink);overflow-y:auto}
+.tip{border-top:1px solid var(--rule);padding:14px 0 16px}.tip h3{margin:0 0 4px;font-size:18px}.tip p{margin:0 0 6px}.tip .how{font-size:15px;color:var(--mut)}.tip .how b{color:var(--ink)}.tip .btn{margin-top:6px}.vid{margin-top:8px}.vid iframe{width:100%;aspect-ratio:16/9;border:0;border-radius:10px;background:#000;display:block}.vid a{display:inline-flex;align-items:center;min-height:44px;color:inherit}
+.lk{display:flex;align-items:center;min-height:44px;padding:0;background:none;border:0;color:#ddd;font:600 16px Inter,sans-serif;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 #sheet::backdrop{background:rgba(0,0,0,.55)}
 #sheet h3.sec:first-of-type{margin-top:12px}
 .pv{padding:10px 0 14px;border-bottom:1px solid var(--rule)}
@@ -242,6 +244,7 @@ ol small{display:block;font-size:.8em;font-weight:500;line-height:1.35;opacity:.
  <button type="button" data-tab="now" class="on"><i></i>Now</button><button type="button" data-tab="plan"><i></i>Day</button><button type="button" data-tab="trains"><i></i>Trains</button><button type="button" data-tab="info"><i></i>Info</button>
 </nav>
 
+<script src="tips.js"></script>
 <script src="map-data.js" defer></script>
 <script src="map.js" defer></script>
 <script>
@@ -507,6 +510,28 @@ function drawSheet(){
  h+=`<h3 class="sec">Tell someone</h3><button class="row" data-tell="1" type="button"><span>Text our status<small>Where we are and our train home</small></span></button>`;
  document.getElementById('shBody').innerHTML=h;
 }
+// Photo tips: spots and settings from Curtis Padley's videos. Text works offline, his video needs signal.
+const tipsOf=id=>(window.TIPS||{})[id];
+const tipBtn=(id,cls)=>tipsOf(id)?`<button class="${cls}" data-tips="${id}" type="button">Photo tips</button>`:'';
+const mmOf=t=>t.mm?`${t.mm}mm${t.crop?` (${Math.round(t.mm*1.5)}mm on full frame)`:''}`:'';
+const ytUrl=([k,at])=>`https://www.youtube.com/watch?v=${VID[k][0]}&t=${at}s`;
+const mss=t=>Math.floor(t/60)+':'+String(t%60).padStart(2,'0');
+function openTips(id){
+ const x=ALL.find(q=>q.id===id);
+ document.getElementById('shBody').innerHTML=`<h2 id="shT">Photo tips</h2><p class="why">${x.n}</p>`+tipsOf(id).map((t,i)=>{
+  const st=[mmOf(t),t.s].filter(Boolean).join(' · ');
+  return`<div class="tip"><h3>${t.t}</h3><p>${t.d}</p>${st?`<p class="how"><b>He used</b> ${st}</p>`:''}${t.tryit?`<p class="how"><b>Try</b> ${t.tryit}</p>`:''}${t.v?`<button class="btn" data-vid="${id},${i}" type="button">Watch Curtis shoot it</button>`:''}</div>`}).join('')
+  +`<p class="foot">Shots and settings with a video are from <a href="https://www.youtube.com/@curtispadley" ${EXT}>Curtis Padley</a> on YouTube. The other ideas and the “Try” settings are extra starting points. Videos need signal.</p>`;
+ if(!sheet.open)sheet.showModal();sheet.scrollTop=0;
+}
+function playTip(btn){
+ const [id,i]=btn.dataset.vid.split(','),v=tipsOf(id)[i].v;
+ sheet.querySelectorAll('.vid').forEach(q=>{q.previousElementSibling.hidden=false;q.remove()});
+ const d=document.createElement('div');d.className='vid';
+ d.innerHTML=(navigator.onLine===false?'<p class="note bad">No signal right now, so the video can\'t load.</p>':`<iframe src="https://www.youtube-nocookie.com/embed/${VID[v[0]][0]}?start=${v[1]}&autoplay=1&playsinline=1&rel=0" title="Curtis Padley, ${VID[v[0]][1]}" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`)+`<a href="${ytUrl(v)}" ${EXT}>Open in YouTube at ${mss(v[1])}</a>`;
+ btn.hidden=true;btn.after(d);d.scrollIntoView({block:'nearest'});
+}
+sheet.addEventListener('close',()=>sheet.querySelectorAll('.vid').forEach(q=>q.remove()));
 const openSheet=()=>{ask='';drawSheet();sheet.showModal();sheet.scrollTop=0};
 const closeSheet=()=>{if(sheet.open)sheet.close()};
 document.getElementById('shX').addEventListener('click',closeSheet);
@@ -589,7 +614,7 @@ function render(){
   if(S.home&&s.end&&ride){lbl='Heading home';title='On the train';big=`Home at ${fm(ride[2])}`;sm='Get off at Aberdeen-Matawan. Great day!'}
   if(s.slot&&now<s.slot)sm+=`${sm?' · ':''}your ticket is for ${fm(s.slot)}`;
   const nx0=rows.slice(rows.indexOf(cur)+1).find(x=>x.state!=='skip');
-  const main=s.end&&S.home?'':s.end&&at?(ride?`<button class="btn pri full big" data-home="${ride[0]}" type="button">We're on the train<small>Tap when you sit down</small></button>`:''):bigBtn(cur),dir=s.lunch?`<a class="btn" href="${findUrl('restaurants')}" ${EXT}>Find food</a>`:at||s.id==='aber'?'':'<button class="btn" data-show="1" type="button">Directions</button>';
+  const main=s.end&&S.home?'':s.end&&at?(ride?`<button class="btn pri full big" data-home="${ride[0]}" type="button">We're on the train<small>Tap when you sit down</small></button>`:''):bigBtn(cur),dir=s.lunch?`<a class="btn" href="${findUrl('restaurants')}" ${EXT}>Find food</a>`:at?tipBtn(s.id,'btn'):s.id==='aber'?'':'<button class="btn" data-show="1" type="button">Directions</button>';
   document.getElementById('card').innerHTML=`<div class="card" style="--c:var(--${s.c})"><div class="hd"><div class="lbl">${lbl}</div><h2>${title}</h2><div class="when"><strong>${big.replace(/ (AM|PM)/,'&nbsp;$1')}</strong>${sm}</div></div><div class="acts">${main}${dir}<button class="btn${dir?'':' full'}" data-opt="1" type="button">Options</button></div>${(at||one)&&!s.end?`<div class="blk">${detailHTML(cur,r,1)}</div>`:''}</div>`+((at||one)&&nx0?noticeFor(nx0.s,r.route):noticeFor(s,r.route));
   const nx=rows.slice(rows.indexOf(cur)+1).find(x=>x.state!=='skip'),n=Object.values(S.chk).filter(Boolean).length;
   document.getElementById('glance').innerHTML=(nx?`<button class="row" data-go="plan" type="button"><span><small>After this</small>${nx.s.n}</span><b>${fm(nx.arr)}</b></button>`:'')
@@ -606,7 +631,7 @@ function render(){
  document.getElementById('tl').innerHTML=rows.map(x=>{
   const s=x.s,ph=s.ph?`<li class="phase" style="border:0">${s.ph}</li>`:'';
   const right=x.state==='done'?'left '+fs(x.leave):x.state==='skip'?'skipped':x.state==='pass'?'passed':s.end?'':'leave '+fs(s.deck?x.pl-s.deck:x.pl);
-  return ph+`<li class="${x.state==='pass'?'done':x.state}" style="--c:var(--${s.c})"><details data-id="${s.id}"${open.has(s.id)?' open':''}><summary><b>${fs(x.arr)}</b><span>${s.n}${x.cut?' ✂':''}</span><em>${right}</em></summary><div class="in">${legHTML(x,r.route)}${detailHTML(x,r)}${fixHTML(x)}</div></details></li>`;
+  return ph+`<li class="${x.state==='pass'?'done':x.state}" style="--c:var(--${s.c})"><details data-id="${s.id}"${open.has(s.id)?' open':''}><summary><b>${fs(x.arr)}</b><span>${s.n}${x.cut?' ✂':''}</span><em>${right}</em></summary><div class="in">${legHTML(x,r.route)}${detailHTML(x,r)}${tipBtn(s.id,'btn wide')}${fixHTML(x)}</div></details></li>`;
  }).join('');
 
  document.getElementById('trHome').innerHTML=TR.map((t,i)=>{const ok=t[1]-BUF>=r.penn||t===c,tg=t[0]===r.tg[0];return`<button class="row${ok?'':' no'}" data-train="${t[0]}" aria-pressed="${tg}" type="button"><span>${fm(t[1])}<small>Arrives ${fm(t[2])}${i===TR.length-1?' · last train':''}${!ok?' · too early for this plan':t===c&&!tg?' · you\'d make this one':''}</small></span></button>`}).join('');
@@ -631,7 +656,7 @@ function showSteps(undo){
  const r=plan(),cur=r.rows.find(x=>x.state==='cur');if(!cur)return;
  if(cur.s.lunch){hideSteps();return} // nowhere set to walk to
  const s=cur.s,st=stepsOf(s,r.route),ms=mapsOf(s,r.route),m=ms[0];
- document.getElementById('ovBody').innerHTML=`<p class="fade" style="--i:0">${undo?'Next stop':'Going to'}</p><h2 class="fade" id="ovT" style="--i:.4">${s.n}</h2><p class="fade sub" style="--i:1">${legLine(s,r.route)} · there by ${fm(s.id==='penn0'?cur.pl:cur.arr)}</p><div id="ovRoute" class="fade" style="--i:1" hidden></div><div id="ovNote" data-id="${s.id}" class="fade" style="--i:1.4">${noticeFor(s,r.route,1)}</div><ol>${st.map((x,i)=>`<li class="fade" style="--i:${2+i*1.3}"><span>${x}</span></li>`).join('')}</ol>${ms.length>1||s.l||s.id==='penn0'?`<div id="ovMore" class="fade" style="--i:${2+st.length*1.3}">${ms.slice(1).map(mlink).join('')}${planB(s,r.route)}${s.l||s.id==='penn0'?`<details class="planb"><summary>How the subway works</summary>${GUIDE}</details>`:''}</div>`:''}`;
+ document.getElementById('ovBody').innerHTML=`<p class="fade" style="--i:0">${undo?'Next stop':'Going to'}</p><h2 class="fade" id="ovT" style="--i:.4">${s.n}</h2><p class="fade sub" style="--i:1">${legLine(s,r.route)} · there by ${fm(s.id==='penn0'?cur.pl:cur.arr)}</p><div id="ovRoute" class="fade" style="--i:1" hidden></div><div id="ovNote" data-id="${s.id}" class="fade" style="--i:1.4">${noticeFor(s,r.route,1)}</div><ol>${st.map((x,i)=>`<li class="fade" style="--i:${2+i*1.3}"><span>${x}</span></li>`).join('')}</ol>${ms.length>1||s.l||s.id==='penn0'||tipsOf(s.id)?`<div id="ovMore" class="fade" style="--i:${2+st.length*1.3}">${ms.slice(1).map(mlink).join('')}${planB(s,r.route)}${s.l||s.id==='penn0'?`<details class="planb"><summary>How the subway works</summary>${GUIDE}</details>`:''}${tipBtn(s.id,'lk')}</div>`:''}`;
  document.getElementById('ovMap').innerHTML=`<a href="${mapUrl(m)}" ${EXT}>${S.map==='a'?'Apple':'Google'} Maps</a>`;
  document.getElementById('ovMain').innerHTML=bigBtn(cur,'ovOk');
  const u=document.getElementById('ovUndo');u.hidden=!undo;if(undo){u.dataset.undo=undo;u.textContent=S.skip[undo]?'Undo skip':'Oops, haven\'t left yet'}
@@ -667,11 +692,13 @@ function tell(){
 }
 
 document.addEventListener('click',e=>{
- const t=e.target.closest('[data-home],[data-here],[data-back],[data-done],[data-at],[data-skip],[data-undo],[data-route],[data-train],[data-am],[data-ten],[data-show],[data-tab],[data-go],[data-opt],[data-ask],[data-tell]');if(!t)return;
+ const t=e.target.closest('[data-home],[data-here],[data-back],[data-done],[data-at],[data-skip],[data-undo],[data-route],[data-train],[data-am],[data-ten],[data-show],[data-tab],[data-go],[data-opt],[data-ask],[data-tell],[data-tips],[data-vid]');if(!t)return;
  const d=t.dataset,curId=()=>plan().rows.find(x=>x.state==='cur').s.id,was=curId();
  if(d.tab||d.go){closeSheet();showTab(d.tab||d.go);return}
  if(d.show){showSteps();return}
  if(d.opt){openSheet();return}
+ if(d.tips){openTips(d.tips);return}
+ if(d.vid){playTip(t);return}
  if(d.tell){tell();return}
  if(d.ask!=null){ask=d.ask;drawSheet();return}
  if(d.ten){S.fix[was]=tenAt(plan().rows.find(x=>x.s.id===was));if(!tripDay())S.trial=true;save();render();closeSheet();return}
