@@ -232,7 +232,7 @@ const AREA={bk:'Brooklyn waterfront',br:'Manhattan Bridge',ct:'Chinatown',lm:'Lo
 // st = the steps to get INTO a stop. [A] draws a subway bullet.
 const R1=[
 {id:'aber',ph:'Train in',n:'Aberdeen-Matawan station',c:'nj',ll:'40.4201,-74.2238',go:0,at:()=>AM[S.am][0]-11,dwell:11,min:11,keep:1,btn:'We\'re on the train',lb:'Do',
- st:['Be on the platform by 8:15.','Have everyone\'s tickets ready in the NJ Transit app.','Take the train toward New York Penn Station.'],what:'Get on the train to New York.',x:'The next train is an hour later, and taking it would cost you all three afternoon stops.'},
+ st:['Be on the platform by 8:15.','Have everyone\'s tickets ready in the NJ Transit app.','Take the train toward New York Penn Station.'],what:'Get on the train to New York.',x:'The next train is an hour later, and taking it would cost you the Oculus.'},
 {id:'penn0',n:'Penn Station → A train',c:'mt',ll:'40.7523,-73.9932',go:0,at:()=>AM[S.am][1],dwell:15,min:10,keep:1,btn:'We\'re at the platform',lb:'Do',ride:'Train',
  st:['Stay on to the last stop: New York Penn Station.','Go up from the platform to the main hall.','Follow the signs for the 8 Av subway, [A] [C] [E].','Everyone taps in with their own card or phone.','Go to the Downtown &amp; Brooklyn platform.'],
  what:'Get to the platform for the A train.'},
@@ -256,20 +256,14 @@ const R1=[
  what:'The bend. Shoot into the curve from either end.',x:'Tap Done when you leave. The time picks your afternoon.'}
 ];
 
-const OC=(go,st)=>({id:'ocu',n:'The Oculus',c:'lm',ll:'40.71151,-74.01137',go,dwell:20,min:10,st,
+const OC=(go,st)=>({id:'ocu',n:'The Oculus',c:'lm',ll:'40.71151,-74.01137',go,dwell:25,min:10,st,
  what:'Top-down shot: stand at the upper railing and shoot straight down onto the white floor and the ribs.',x:'Clouds build through the afternoon, so go for shape and symmetry if the sun is gone.'});
-const EAT={id:'eatbf',n:'Eat: Brookfield Place',c:'lm',ll:'40.71278,-74.01588',go:6,dwell:35,min:25,lb:'Do',
+const EAT={id:'eatbf',n:'Eat: Brookfield Place',c:'lm',ll:'40.71278,-74.01588',go:6,dwell:35,min:25,lb:'Do',leaveAt:()=>H(15,40),
  st:['Go down inside the Oculus.','Follow the signs for Brookfield Place. It\'s an indoor tunnel.','Go up to the 2nd floor for Hudson Eats.'],
  what:'Eat at the <b>Hudson Eats</b> food hall. Restrooms and warmth too.'};
-const TRI=dwell=>({id:'tri',n:'Tribeca',c:'lm',ll:'40.71627,-74.00863',go:16,dwell,min:7,
- st:['Go back to Mott St and walk down to Worth St.','Turn right on Worth St and stay on it for about 10 min.','Pass Columbus Park and the big courthouses.','Turn left on West Broadway. Your spot is right there.'],what:'Cast-iron and brick warehouse streets.'});
 const ROUTES={
-A:{when:'by 1:45',name:'Tribeca, Skybridge and Oculus',steps:[TRI(13),
- {id:'sky',n:'Staple Street Skybridge',c:'lm',ll:'40.71825,-74.00945',go:4,dwell:9,min:5,st:['Go back to Worth St and turn left.','Turn right on Hudson St.','Turn left on Jay St.','Staple St is the small alley on your right. Look up.'],what:'Frame the little bridge down the length of the alley.'},
- OC(14,['Go back to Hudson St and turn right.','Keep going straight. It turns into West Broadway.','Walk until you cross Vesey St.','The Oculus is the white building with ribs, one block ahead.']),EAT]},
-B:{when:'1:45–2:00',name:'Tribeca and Oculus',steps:[TRI(12),OC(12,['Walk down West Broadway toward the tall One World Trade tower.','Keep going until you cross Vesey St.','The Oculus is the white building with ribs, one block ahead.']),EAT]},
-C:{when:'2:00–2:20',name:'Only the Oculus',steps:[OC(21,['Follow Doyers St out to Bowery and turn right to Chatham Square.','Take Park Row and stay on it, past City Hall Park.','At the end, cross Broadway to the old church, St. Paul\'s Chapel.','Walk past the chapel to Church St.','The Oculus is the white building with ribs, across Church St.']),EAT]},
-D:{when:'after 2:20',name:'Skip all three, eat in Chinatown',steps:[{id:'eatct',n:'Eat in Chinatown',c:'ct',ll:'40.71513,-73.99732',go:3,dwell:50,min:30,lb:'Do',st:['Follow Doyers St out to Bowery and turn left.','Turn left on Bayard St.','Pick somewhere with a short line.'],
+C:{when:'by 2:20',name:'See the Oculus',steps:[OC(21,['Follow Doyers St out to Bowery and turn right to Chatham Square.','Take Park Row and stay on it, past City Hall Park.','At the end, cross Broadway to the old church, St. Paul\'s Chapel.','Walk past the chapel to Church St.','The Oculus is the white building with ribs, across Church St.']),EAT]},
+D:{when:'after 2:20',name:'Skip the Oculus, eat in Chinatown',steps:[{id:'eatct',n:'Eat in Chinatown',c:'ct',ll:'40.71513,-73.99732',go:3,dwell:50,min:30,lb:'Do',st:['Follow Doyers St out to Bowery and turn left.','Turn left on Bayard St.','Pick somewhere with a short line.'],
  what:'Fast picks: <b>Xi\'an Famous Foods</b> (45 Bayard St) or <b>Wo Hop</b> (Mott St; bring cash).'}]}
 };
 
@@ -324,13 +318,14 @@ const val=(v,r)=>typeof v==='function'?v(r):v;
 const DEF=()=>({am:'7216',auto:true,practice:false,route:'auto',target:null,done:{},skip:{},fix:{},chk:{},map:'g'});
 let S;
 try{S=Object.assign(DEF(),JSON.parse(localStorage.getItem('nycday2')||'{}'))}catch(e){S=DEF()}
+if(S.route!=='auto'&&!ROUTES[S.route])S.route='auto';
 const save=()=>{try{localStorage.setItem('nycday2',JSON.stringify(S))}catch(e){}};
 const tripDay=()=>{const d=new Date(Date.now()-4*36e5);return d.getFullYear()===2026&&d.getMonth()===11&&d.getDate()===26};
 const isLive=()=>S.practice||tripDay();
 // anything tapped before the trip day was a try-out: wipe it when the day starts
 const settle=()=>{if(S.trial&&tripDay()){S.done={};S.skip={};S.fix={};S.trial=false;S.practice=false;save();syncSet()}};
 const target=()=>TR.find(t=>t[0]===S.target)||TR.find(t=>t[0]===DEFT);
-const pick=t=>t<=H(13,45)?'A':t<=H(14,0)?'B':t<=H(14,20)?'C':'D';
+const pick=t=>t<=H(14,20)?'C':'D';
 
 function run(cuts,live,useDone,force){
  const now=nowMin(),done=useDone?S.done:{},skip=useDone?S.skip:{};
@@ -524,7 +519,7 @@ function render(){
 
  const dt=rows.find(x=>x.s.id==='doy1');
  document.getElementById('aftSum').textContent='Afternoon: '+ROUTES[r.route].name;
- document.getElementById('decide').innerHTML=['auto','A','B','C','D'].map(k=>`<button class="row" type="button" data-route="${k}" aria-pressed="${S.route===k}"><span>${k==='auto'?'Pick for me':ROUTES[k].name}<small>${k==='auto'?`Goes by when you leave Doyers St (${S.done.doy1!=null?'you left':'planned'} ${fm(dt.leave)})`:'Best if you leave Doyers St '+ROUTES[k].when}</small></span></button>`).join('');
+ document.getElementById('decide').innerHTML=['auto','C','D'].map(k=>`<button class="row" type="button" data-route="${k}" aria-pressed="${S.route===k}"><span>${k==='auto'?'Pick for me':ROUTES[k].name}<small>${k==='auto'?`Goes by when you leave Doyers St (${S.done.doy1!=null?'you left':'planned'} ${fm(dt.leave)})`:'Best if you leave Doyers St '+ROUTES[k].when}</small></span></button>`).join('');
 
  const open=new Set([...document.querySelectorAll('ol.tl details[open]')].map(d=>d.dataset.id));
  document.getElementById('tl').innerHTML=rows.map(x=>{
